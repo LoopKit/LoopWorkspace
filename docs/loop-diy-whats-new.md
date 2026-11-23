@@ -5,9 +5,7 @@ syncs (2026-03-10, 2026-05-11 and 2026-10-12) plus everything DIY has added sinc
 
 Last updated: 2026-10-26.
 
-This document explains **what changed for you as a user**. For merge mechanics,
-conflict resolutions, testing checklists, and data-migration internals, see the
-companion [Developer / Sync Notes](loop-diy-sync-dev-notes.md).
+This document explains **what changed for you as a user**.
 
 ---
 
