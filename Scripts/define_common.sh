@@ -79,6 +79,7 @@ PROJECTS=( \
     loopandlearn:OmnipodKit:dev \
     bastiaanv:EversenseKit:dev \
     jbr7rr:MedtrumKit:dev \
+    Nutcasey:GlookoService:main \
 )
 
 function section_divider() {
