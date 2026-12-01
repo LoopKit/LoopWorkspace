@@ -83,7 +83,7 @@ PROJECTS=( \
     LoopKit:TidepoolService:next-dev \
     LoopKit:EversenseKit:loop-next-dev \
     LoopKit:MedtrumKit:next-dev \
-    Nutcasey:GlookoService:main \
+    LoopKit:GlookoService:main \
 )
 
 function section_divider() {
