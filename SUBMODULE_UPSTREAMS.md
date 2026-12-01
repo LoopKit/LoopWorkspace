@@ -18,6 +18,7 @@ LoopWorkspace pins a LoopKit fork of these, but the original author maintains th
 | EversenseKit | [bastiaanv/EversenseKit](https://github.com/bastiaanv/EversenseKit) (`dev`) | [LoopKit/EversenseKit](https://github.com/LoopKit/EversenseKit) (`loop-next-dev`) | Adapts to next-dev's LoopKit APIs. Upstream `dev` follows Loop `dev` | Fixes go to bastiaanv first (e.g. bastiaanv/EversenseKit#71, bastiaanv/EversenseKit#72) |
 | MedtrumKit | [jbr7rr/MedtrumKit](https://github.com/jbr7rr/MedtrumKit) (`dev`) | [LoopKit/MedtrumKit](https://github.com/LoopKit/MedtrumKit) (`next-dev`) | Adapts to next-dev's LoopKit APIs. Upstream `dev` follows Loop `dev` | jbr7rr/MedtrumKit#221 (open) |
 | GlookoService | [Nutcasey/GlookoService](https://github.com/Nutcasey/GlookoService) (`main`) | [LoopKit/GlookoService](https://github.com/LoopKit/GlookoService) (`main`) | Framework versions for TestFlight uploads (LoopWorkspace#601) | Nutcasey/GlookoService#1 (open). Switch back once it merges |
+| TidepoolService | [tidepool-org/TidepoolService](https://github.com/tidepool-org/TidepoolService) (`dev`) | [LoopKit/TidepoolService](https://github.com/LoopKit/TidepoolService) | Carries DIY and next-dev changes. The pin is 103 commits ahead of tidepool-org `dev` | Tidepool's own changes come in through [LOOPKIT_SYNC_PROCESS.md](LOOPKIT_SYNC_PROCESS.md) |
 
 ## Third-party upstreams used directly
 
@@ -43,8 +44,13 @@ For these, LoopKit is the official upstream, so PRs go to the LoopKit repository
   | LibreTransmitter | dabear/LibreTransmitter | Archived |
   | TrueTime.swift | instacart/TrueTime.swift | Last push 2023 |
   | Minizip | dexman/Minizip | Last push 2018 |
+  | NightscoutService | tidepool-org/NightscoutService | LoopKit maintains it |
+  | AmplitudeService | tidepool-org/AmplitudeService | LoopKit maintains it |
+  | LogglyService | tidepool-org/LogglyService | LoopKit maintains it |
 
-- **Shared with Tidepool:** NightscoutService, TidepoolService, LoopOnboarding, LoopSupport, AmplitudeService and LogglyService are GitHub forks of tidepool-org repositories. Loop, LoopKit and several others also have tidepool-org counterparts. LoopKit is the upstream for DIY changes. Tidepool changes come in through the sync process in [LOOPKIT_SYNC_PROCESS.md](LOOPKIT_SYNC_PROCESS.md).
+  GitHub shows NightscoutService, AmplitudeService and LogglyService as forks of tidepool-org repositories, which is backwards. LoopKit is where they're maintained, so PRs go there.
+
+- **Shared with Tidepool:** LoopOnboarding and LoopSupport are also GitHub forks of tidepool-org repositories. Loop, LoopKit and several others have tidepool-org counterparts too. LoopKit is the upstream for DIY changes. Tidepool changes come in through the sync process in [LOOPKIT_SYNC_PROCESS.md](LOOPKIT_SYNC_PROCESS.md).
 
 ## Checking a repository
 
