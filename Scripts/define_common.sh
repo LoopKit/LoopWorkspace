@@ -61,24 +61,29 @@ LANGUAGES=(en \
 
 # define the PROJECTS used by the translation scripts
 PROJECTS=( \
-    LoopKit:AmplitudeService:dev \
-    LoopKit:CGMBLEKit:dev \
-    LoopKit:dexcom-share-client-swift:dev \
-    LoopKit:G7SensorKit:main \
-    LoopKit:LibreTransmitter:main \
-    LoopKit:LogglyService:dev \
-    LoopKit:Loop:dev \
-    LoopKit:LoopKit:dev \
-    LoopKit:LoopOnboarding:dev \
-    LoopKit:LoopSupport:dev \
-    LoopKit:MinimedKit:main \
-    LoopKit:NightscoutRemoteCGM:dev \
-    LoopKit:NightscoutService:dev \
-    LoopKit:RileyLinkKit:dev \
-    LoopKit:TidepoolService:dev \
-    loopandlearn:OmnipodKit:dev \
-    bastiaanv:EversenseKit:dev \
-    jbr7rr:MedtrumKit:dev \
+    LoopKit:AmplitudeService:next-dev \
+    LoopKit:CGMBLEKit:next-dev \
+    LoopKit:dexcom-share-client-swift:next-dev \
+    LoopKit:G7SensorKit:next-dev \
+    LoopKit:LibreLoop:main \
+    LoopKit:LibreTransmitter:next-dev \
+    LoopKit:LogglyService:next-dev \
+    LoopKit:Loop:next-dev \
+    LoopKit:LoopAlgorithm:main \
+    LoopKit:LoopKit:next-dev \
+    LoopKit:LoopOnboarding:next-dev \
+    LoopKit:LoopSupport:next-dev \
+    LoopKit:MinimedKit:next-dev \
+    LoopKit:MixpanelService:next-dev \
+    LoopKit:NightscoutRemoteCGM:next-dev \
+    LoopKit:NightscoutService:next-dev \
+    loopandlearn:OmnipodKit:next-dev \
+    LoopKit:RileyLinkKit:next-dev \
+    LoopKit:RoundWhiteDiscKit:main \
+    LoopKit:TidepoolService:next-dev \
+    LoopKit:EversenseKit:loop-next-dev \
+    LoopKit:MedtrumKit:next-dev \
+    LoopKit:GlookoService:main \
 )
 
 function section_divider() {
