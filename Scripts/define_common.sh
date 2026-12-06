@@ -84,7 +84,7 @@ PROJECTS=( \
     LoopKit:EversenseKit:dev \
     LoopKit:MedtrumKit:dev \
     Nutcasey:GlookoService:main \
-    bastiaanv:DanaKit:dev \
+    bastiaanv:DanaKit:loop-dev \
 )
 
 # define the file original paths to remove from xliff files after export
