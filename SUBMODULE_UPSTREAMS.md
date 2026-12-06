@@ -17,7 +17,6 @@ LoopWorkspace pins a LoopKit fork of these, but the original author maintains th
 |---|---|---|---|---|
 | EversenseKit | [bastiaanv/EversenseKit](https://github.com/bastiaanv/EversenseKit) (`dev`) | [LoopKit/EversenseKit](https://github.com/LoopKit/EversenseKit) (`loop-next-dev`) | Adapts to next-dev's LoopKit APIs. Upstream `dev` follows Loop `dev` | Fixes go to bastiaanv first (e.g. bastiaanv/EversenseKit#71, bastiaanv/EversenseKit#72) |
 | MedtrumKit | [jbr7rr/MedtrumKit](https://github.com/jbr7rr/MedtrumKit) (`dev`) | [LoopKit/MedtrumKit](https://github.com/LoopKit/MedtrumKit) (`next-dev`) | Adapts to next-dev's LoopKit APIs. Upstream `dev` follows Loop `dev` | jbr7rr/MedtrumKit#221 (open) |
-| GlookoService | [Nutcasey/GlookoService](https://github.com/Nutcasey/GlookoService) (`main`) | [LoopKit/GlookoService](https://github.com/LoopKit/GlookoService) (`main`) | Framework versions for TestFlight uploads (LoopWorkspace#601) | Nutcasey/GlookoService#1 (open). Switch back once it merges |
 | TidepoolService | [tidepool-org/TidepoolService](https://github.com/tidepool-org/TidepoolService) (`dev`) | [LoopKit/TidepoolService](https://github.com/LoopKit/TidepoolService) | Carries DIY and next-dev changes. The pin is 103 commits ahead of tidepool-org `dev` | Tidepool's own changes come in through [LOOPKIT_SYNC_PROCESS.md](LOOPKIT_SYNC_PROCESS.md) |
 
 ## Third-party upstreams used directly
@@ -27,6 +26,7 @@ LoopWorkspace points straight at the official upstream. Send PRs there.
 | Submodule | Official upstream (branch) |
 |---|---|
 | OmnipodKit | [loopandlearn/OmnipodKit](https://github.com/loopandlearn/OmnipodKit) (`next-dev`) |
+| GlookoService | [Nutcasey/GlookoService](https://github.com/Nutcasey/GlookoService) (`main`) |
 | RoundWhiteDiscKit | [airedev326/RoundWhiteDiscKit](https://github.com/airedev326/RoundWhiteDiscKit) |
 
 ## LoopKit is the upstream
