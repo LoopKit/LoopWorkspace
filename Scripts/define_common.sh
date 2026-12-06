@@ -77,8 +77,9 @@ PROJECTS=( \
     LoopKit:MixpanelService:dev \
     LoopKit:NightscoutRemoteCGM:dev \
     LoopKit:NightscoutService:dev \
-    loopandlearn:OmnipodKit:dev \
+    loopandlearn:OmnipodKit:next-dev \
     LoopKit:RileyLinkKit:dev \
+    LoopKit:RoundWhiteDiscKit:main \
     LoopKit:TidepoolService:dev \
     LoopKit:EversenseKit:dev \
     LoopKit:MedtrumKit:dev \
