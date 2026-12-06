@@ -15,9 +15,9 @@ LoopWorkspace pins a LoopKit fork of these, but the original author maintains th
 
 | Submodule | Official upstream | LoopKit fork (branch) | Why the fork is used | Upstream PRs |
 |---|---|---|---|---|
-| EversenseKit | [bastiaanv/EversenseKit](https://github.com/bastiaanv/EversenseKit) (`dev`) | [LoopKit/EversenseKit](https://github.com/LoopKit/EversenseKit) (`loop-next-dev`) | Adapts to next-dev's LoopKit APIs. Upstream `dev` follows Loop `dev` | Fixes go to bastiaanv first (e.g. bastiaanv/EversenseKit#71, bastiaanv/EversenseKit#72) |
-| MedtrumKit | [jbr7rr/MedtrumKit](https://github.com/jbr7rr/MedtrumKit) (`dev`) | [LoopKit/MedtrumKit](https://github.com/LoopKit/MedtrumKit) (`next-dev`) | Adapts to next-dev's LoopKit APIs. Upstream `dev` follows Loop `dev` | jbr7rr/MedtrumKit#221 (open) |
-| TidepoolService | [tidepool-org/TidepoolService](https://github.com/tidepool-org/TidepoolService) (`dev`) | [LoopKit/TidepoolService](https://github.com/LoopKit/TidepoolService) | Carries DIY and next-dev changes. The pin is 103 commits ahead of tidepool-org `dev` | Tidepool's own changes come in through [LOOPKIT_SYNC_PROCESS.md](LOOPKIT_SYNC_PROCESS.md) |
+| EversenseKit | [bastiaanv/EversenseKit](https://github.com/bastiaanv/EversenseKit) (`dev`) | [LoopKit/EversenseKit](https://github.com/LoopKit/EversenseKit) (`dev`) | Adapts to our `dev` LoopKit APIs. Upstream `dev` follows released Loop | Fixes go to bastiaanv first (e.g. bastiaanv/EversenseKit#71, bastiaanv/EversenseKit#72) |
+| MedtrumKit | [jbr7rr/MedtrumKit](https://github.com/jbr7rr/MedtrumKit) (`dev`) | [LoopKit/MedtrumKit](https://github.com/LoopKit/MedtrumKit) (`dev`) | Adapts to our `dev` LoopKit APIs. Upstream `dev` follows released Loop | jbr7rr/MedtrumKit#221 (open) |
+| TidepoolService | [tidepool-org/TidepoolService](https://github.com/tidepool-org/TidepoolService) (`dev`) | [LoopKit/TidepoolService](https://github.com/LoopKit/TidepoolService) | Carries DIY and `dev` changes. The pin is 103 commits ahead of tidepool-org `dev` | Tidepool's own changes come in through [LOOPKIT_SYNC_PROCESS.md](LOOPKIT_SYNC_PROCESS.md) |
 
 ## Third-party upstreams used directly
 
@@ -56,7 +56,7 @@ For these, LoopKit is the official upstream, so PRs go to the LoopKit repository
 
 ```bash
 gh api repos/LoopKit/<Repo> --jq '.parent.full_name'   # what it was forked from, or null
-git show origin/next-dev:.gitmodules                     # what LoopWorkspace pins
+git show origin/dev:.gitmodules                        # what LoopWorkspace pins
 ```
 
 GitHub's fork relationship doesn't settle which repository is the upstream. Several repositories above are GitHub forks, but LoopKit is now their upstream. When the two disagree, this file decides.
