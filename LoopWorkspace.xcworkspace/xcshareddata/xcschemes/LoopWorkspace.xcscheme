@@ -613,6 +613,16 @@
             skipped = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
+               BlueprintIdentifier = "1AAA18772D2B1E060061C043"
+               BuildableName = "TandemKitTests.xctest"
+               BlueprintName = "TandemKitTests"
+               ReferencedContainer = "container:TandemKit/TandemKit.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
                BlueprintIdentifier = "A9DAAD0622E7987800E76C9F"
                BuildableName = "TidepoolServiceKitTests.xctest"
                BlueprintName = "TidepoolServiceKitTests"
