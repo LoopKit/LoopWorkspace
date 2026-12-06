@@ -76,3 +76,6 @@
 [submodule "GlookoService"]
 	path = GlookoService
 	url = https://github.com/Nutcasey/GlookoService.git
+[submodule "DanaKit"]
+	path = DanaKit
+	url = https://github.com/bastiaanv/DanaKit
