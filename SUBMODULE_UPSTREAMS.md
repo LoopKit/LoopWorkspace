@@ -31,6 +31,7 @@ LoopWorkspace points straight at the official upstream. Send PRs there.
 | TandemKit | [jwoglom/TandemKit](https://github.com/jwoglom/TandemKit) (`loop-dev`) |
 
 TandemKit's `dev` still follows Loop's previous LoopKit APIs, which Trio also uses. Its `loop-dev` branch, in the same repository, adds the changes Loop `dev` needs. They go to TandemKit `dev` as PRs (jwoglom/TandemKit#681 is open; the LoopKit API port is to follow).
+| DanaKit | [bastiaanv/DanaKit](https://github.com/bastiaanv/DanaKit) (`loop-dev`) |
 
 ## LoopKit is the upstream
 
