@@ -79,3 +79,4 @@
 [submodule "DanaKit"]
 	path = DanaKit
 	url = https://github.com/bastiaanv/DanaKit
+	branch = loop-dev
