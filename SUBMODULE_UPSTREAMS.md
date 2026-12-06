@@ -28,6 +28,7 @@ LoopWorkspace points straight at the official upstream. Send PRs there.
 | OmnipodKit | [loopandlearn/OmnipodKit](https://github.com/loopandlearn/OmnipodKit) (`next-dev`) |
 | GlookoService | [Nutcasey/GlookoService](https://github.com/Nutcasey/GlookoService) (`main`) |
 | RoundWhiteDiscKit | [airedev326/RoundWhiteDiscKit](https://github.com/airedev326/RoundWhiteDiscKit) |
+| DanaKit | [bastiaanv/DanaKit](https://github.com/bastiaanv/DanaKit) (`loop-dev`) |
 
 ## LoopKit is the upstream
 
