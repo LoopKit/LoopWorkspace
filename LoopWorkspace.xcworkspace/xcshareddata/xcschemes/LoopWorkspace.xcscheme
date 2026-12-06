@@ -643,6 +643,16 @@
             skipped = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
+               BlueprintIdentifier = "3E07E690302A5B440084A02D"
+               BuildableName = "DanaKitTests.xctest"
+               BlueprintName = "DanaKitTests"
+               ReferencedContainer = "container:DanaKit/DanaKit.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
                BlueprintIdentifier = "LoopAlgorithmTests"
                BuildableName = "LoopAlgorithmTests"
                BlueprintName = "LoopAlgorithmTests"
