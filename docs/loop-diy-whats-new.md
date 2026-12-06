@@ -1,6 +1,6 @@
 # Loop DIY — What's New
 
-*User-facing guide to the changes on the `next-dev` line, from the Tidepool → DIY
+*User-facing guide to the changes on the `dev` line, from the Tidepool → DIY
 syncs (2026-03-10, 2026-05-11 and 2026-10-12) plus everything DIY has added since.*
 
 Last updated: 2026-10-26.
@@ -318,10 +318,10 @@ Nightscout and Tidepool.
 
 ---
 
-## If you're moving between DIY `dev` and this build
+## If you're moving between the released build and this build
 
-Upgrading to a `next-dev` build migrates your local data store forward automatically.
-**Going back to a `dev` or `main` build in place also works** — it migrates the store
+Upgrading to a `dev` build migrates your local data store forward automatically.
+**Going back to a `main` or `dev-3.14` build in place also works** — it migrates the store
 back down and keeps your glucose, carbs, insulin and dosing history. Only the details
 added by the newer build are dropped, such as backfill flags and when each reading was
 received. See the Developer / Sync Notes for the mechanism.
