@@ -140,6 +140,20 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
+               BlueprintIdentifier = "0B09CAA91AE6F898645417CB"
+               BuildableName = "GlookoServiceKitPlugin.loopplugin"
+               BlueprintName = "GlookoServiceKitPlugin"
+               ReferencedContainer = "container:GlookoService/GlookoService.xcodeproj">
+            </BuildableReference>
+         </BuildActionEntry>
+         <BuildActionEntry
+            buildForTesting = "YES"
+            buildForRunning = "YES"
+            buildForProfiling = "YES"
+            buildForArchiving = "YES"
+            buildForAnalyzing = "YES">
+            <BuildableReference
+               BuildableIdentifier = "primary"
                BlueprintIdentifier = "3E767D422D67B790004B1971"
                BuildableName = "MedtrumKitPlugin.loopplugin"
                BlueprintName = "MedtrumKitPlugin"
@@ -200,6 +214,20 @@
                BuildableName = "EversenseKitPlugin.loopplugin"
                BlueprintName = "EversenseKitPlugin"
                ReferencedContainer = "container:EversenseKit/EversenseKit.xcodeproj">
+            </BuildableReference>
+         </BuildActionEntry>
+         <BuildActionEntry
+            buildForTesting = "YES"
+            buildForRunning = "YES"
+            buildForProfiling = "YES"
+            buildForArchiving = "YES"
+            buildForAnalyzing = "YES">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "3E6007862D0C5D0C00B186D1"
+               BuildableName = "DanaKitPlugin.loopplugin"
+               BlueprintName = "DanaKitPlugin"
+               ReferencedContainer = "container:DanaKit/DanaKit.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
          <BuildActionEntry
@@ -623,6 +651,16 @@
                BuildableName = "LibreLoopTests.xctest"
                BlueprintName = "LibreLoopTests"
                ReferencedContainer = "container:LibreLoop/LibreLoop.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "3E07E690302A5B440084A02D"
+               BuildableName = "DanaKitTests.xctest"
+               BlueprintName = "DanaKitTests"
+               ReferencedContainer = "container:DanaKit/DanaKit.xcodeproj">
             </BuildableReference>
          </TestableReference>
          <TestableReference

@@ -67,11 +67,11 @@
 [submodule "EversenseKit"]
 	path = EversenseKit
 	url = https://github.com/LoopKit/EversenseKit.git
-	branch = loop-next-dev
+	branch = dev
 [submodule "MedtrumKit"]
 	path = MedtrumKit
 	url = https://github.com/LoopKit/MedtrumKit.git
-	branch = next-dev
+	branch = dev
 [submodule "RoundWhiteDiscKit"]
 	path = RoundWhiteDiscKit
 	url = https://github.com/airedev326/RoundWhiteDiscKit.git
@@ -79,3 +79,10 @@
 	path = LupedSmartwatchKit
 	url = https://github.com/dabear/LupedSmartwatchKit.git
 	branch = smartwatch-manager-review
+[submodule "GlookoService"]
+	path = GlookoService
+	url = https://github.com/Nutcasey/GlookoService.git
+[submodule "DanaKit"]
+	path = DanaKit
+	url = https://github.com/bastiaanv/DanaKit
+	branch = loop-dev
