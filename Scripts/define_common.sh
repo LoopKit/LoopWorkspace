@@ -83,6 +83,7 @@ PROJECTS=( \
     LoopKit:TidepoolService:dev \
     LoopKit:EversenseKit:dev \
     LoopKit:MedtrumKit:dev \
+    jwoglom:TandemKit:loop-dev \
     Nutcasey:GlookoService:main \
     bastiaanv:DanaKit:loop-dev \
 )
