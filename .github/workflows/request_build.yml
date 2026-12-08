@@ -1,0 +1,47 @@
+name: 5. Request Build Tonight
+run-name: Request Build Tonight (${{ github.ref_name }})
+
+# Records a request to build Loop. The build itself starts later, during the
+# overnight window (US Eastern evening/night), when "6. Nightly Build
+# Dispatcher" runs and finds this request.
+#
+# To build right away instead, run "4. Build Loop".
+#
+# This workflow has no schedule, so GitHub never disables it. It also
+# re-enables the dispatcher in case GitHub disabled that one.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+jobs:
+  request:
+    name: Record build request
+    runs-on: ubuntu-26.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Make sure the dispatcher and Build Loop are enabled
+        run: |
+          # The enable endpoint succeeds whether or not the workflow is disabled.
+          for wf in nightly_build_dispatcher.yml build_loop.yml; do
+            if gh api -X PUT "repos/$GH_REPO/actions/workflows/$wf/enable" --silent; then
+              echo "$wf is enabled."
+            else
+              echo "::error::Could not enable $wf. Enable it in the Actions tab."
+              exit 1
+            fi
+          done
+
+      - name: Summary
+        run: |
+          {
+            echo "### :crescent_moon: Build requested for \`${{ github.ref_name }}\`"
+            echo "Loop will be built during the next overnight window (after about 7 pm US Eastern)."
+            echo "Watch for a \"4. Build Loop\" run started by \"6. Nightly Build Dispatcher\"."
+            echo ""
+            echo "To build right away instead, run \"4. Build Loop\"."
+          } >> "$GITHUB_STEP_SUMMARY"

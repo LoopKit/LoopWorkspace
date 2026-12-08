@@ -1,11 +1,22 @@
 name: 4. Build Loop
-run-name: Build Loop (${{ github.ref_name }})
+run-name: Build Loop (${{ github.ref_name }})${{ inputs.run_type == 'weekly' && ' - weekly check' || inputs.run_type == 'requested' && ' - requested' || '' }}
 on:
+  # No schedule here: GitHub kept disabling this workflow when it had one.
+  # "6. Nightly Build Dispatcher" owns the schedule, re-enables this workflow
+  # if needed, and starts it with run_type set to:
+  #   requested - someone ran "5. Request Build Tonight"; always builds
+  #   weekly    - Sunday check; builds if there are updates or if it is the
+  #               2nd Sunday of the month, otherwise cancels
   workflow_dispatch:
-  schedule:
-    # Check for updates every Sunday
-    #   Later logic builds if there are updates or if it is the 2nd Sunday of the month
-    - cron: "33 7 * * 0" # Sunday at UTC 7:33
+    inputs:
+      run_type:
+        description: "Leave as manual. The other values are used by the Nightly Build Dispatcher."
+        type: choice
+        default: manual
+        options:
+          - manual
+          - requested
+          - weekly
 
 env:
   GH_PAT: ${{ secrets.GH_PAT }}
@@ -149,7 +160,7 @@ jobs:
             echo "is_second_instance=false" >> "$GITHUB_OUTPUT"
           fi
 
-  # When a scheduled run finds nothing new to build, cancel the run so it shows
+  # When a weekly run finds nothing new to build, cancel the run so it shows
   # as "cancelled" instead of "success" — a green check should always mean a
   # new build was made.
   cancel_when_no_build:
@@ -159,7 +170,7 @@ jobs:
     permissions:
       actions: write
     if: |
-      github.event_name == 'schedule' &&
+      inputs.run_type == 'weekly' &&
         !(vars.SCHEDULED_BUILD != 'false' && needs.check_status.outputs.IS_SECOND_IN_MONTH == 'true') &&
         !(vars.SCHEDULED_SYNC != 'false' && needs.check_status.outputs.NEW_COMMITS == 'true')
     steps:
@@ -182,7 +193,7 @@ jobs:
       uses: ./.github/workflows/create_certs.yml
       secrets: inherit
       if: |
-        github.event_name == 'workflow_dispatch' ||
+        inputs.run_type != 'weekly' ||
           (vars.SCHEDULED_BUILD != 'false' && needs.check_status.outputs.IS_SECOND_IN_MONTH == 'true') ||
           (vars.SCHEDULED_SYNC != 'false' && needs.check_status.outputs.NEW_COMMITS == 'true' )
 
@@ -194,8 +205,8 @@ jobs:
     permissions:
       contents: write
     if:
-      | # builds with manual start; if scheduled: once a month or when new commits are found
-      github.event_name == 'workflow_dispatch' ||
+      | # builds when started manually or by request; if weekly: once a month or when new commits are found
+      inputs.run_type != 'weekly' ||
         (vars.SCHEDULED_BUILD != 'false' && needs.check_status.outputs.IS_SECOND_IN_MONTH == 'true') ||
         (vars.SCHEDULED_SYNC != 'false' && needs.check_status.outputs.NEW_COMMITS == 'true' )
     steps:

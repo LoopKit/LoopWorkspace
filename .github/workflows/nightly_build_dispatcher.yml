@@ -1,0 +1,115 @@
+name: 6. Nightly Build Dispatcher
+run-name: Nightly Build Dispatcher
+
+# Lightweight scheduled job that starts "4. Build Loop" when it is needed.
+# Build Loop itself has no schedule; this workflow owns the schedule instead.
+#
+# Each run:
+#   1. Looks for a successful "5. Request Build Tonight" run that is newer than
+#      the latest Build Loop run on the same branch. If it finds one, it
+#      enables Build Loop (in case GitHub disabled it) and starts it with
+#      run_type=requested, which always builds.
+#   2. On the Sunday slot only, if there was no request, it starts Build Loop
+#      with run_type=weekly. That run keeps the old schedule behavior: sync with
+#      upstream, build if there are new commits or on the second Sunday of the
+#      month, otherwise cancel.
+#
+# All times are in the US Eastern evening/night, outside US business hours:
+#   00:17 UTC = 7:17 pm EST / 8:17 pm EDT
+#   03:17 UTC = 10:17 pm EST / 11:17 pm EDT
+#   06:17 UTC = 1:17 am EST / 2:17 am EDT
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 0,3 * * *"
+    - cron: "17 6 * * 1-6"
+    - cron: "17 6 * * 0" # Sunday: also the weekly sync and build check
+
+permissions:
+  actions: write
+
+concurrency:
+  group: nightly-build-dispatcher
+  cancel-in-progress: false
+
+jobs:
+  dispatch:
+    name: Start Build Loop if needed
+    runs-on: ubuntu-26.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      IS_WEEKLY_SLOT: ${{ github.event.schedule == '17 6 * * 0' }}
+      WEEKLY_ENABLED: ${{ vars.SCHEDULED_BUILD != 'false' || vars.SCHEDULED_SYNC != 'false' }}
+    steps:
+      - name: Check for a build request
+        id: check
+        run: |
+          set -o pipefail
+
+          # Latest successful build request on any branch
+          request=$(gh run list --workflow request_build.yml --status success --limit 1 \
+            --json createdAt,headBranch --jq '.[0] // empty')
+
+          if [ -z "$request" ]; then
+            echo "No build request found."
+            echo "requested=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          request_time=$(jq -r .createdAt <<< "$request")
+          branch=$(jq -r .headBranch <<< "$request")
+          echo "Latest build request: $request_time on $branch"
+
+          # Latest Build Loop run on that branch that did not end as cancelled
+          # (a weekly run with nothing to build cancels itself, so it does not
+          # count). In-progress and failed runs count, so a failed build is not
+          # retried every night.
+          last_build=$(gh run list --workflow build_loop.yml --branch "$branch" --limit 20 \
+            --json createdAt,conclusion \
+            --jq '[.[] | select(.conclusion != "cancelled")][0].createdAt // ""')
+          echo "Latest Build Loop run on $branch: ${last_build:-none}"
+
+          # ISO 8601 UTC timestamps compare correctly as strings.
+          if [[ "$request_time" > "$last_build" ]]; then
+            echo "The request is newer than the latest build. A build will start."
+            echo "requested=true" >> "$GITHUB_OUTPUT"
+            echo "branch=$branch" >> "$GITHUB_OUTPUT"
+          else
+            echo "The request was already handled."
+            echo "requested=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Decide what to start
+        id: decide
+        env:
+          REQUESTED: ${{ steps.check.outputs.requested }}
+          REQUEST_BRANCH: ${{ steps.check.outputs.branch }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          if [ "$REQUESTED" = "true" ]; then
+            echo "run_type=requested" >> "$GITHUB_OUTPUT"
+            echo "branch=$REQUEST_BRANCH" >> "$GITHUB_OUTPUT"
+          elif [ "$IS_WEEKLY_SLOT" = "true" ] && [ "$WEEKLY_ENABLED" = "true" ]; then
+            echo "run_type=weekly" >> "$GITHUB_OUTPUT"
+            echo "branch=$DEFAULT_BRANCH" >> "$GITHUB_OUTPUT"
+          else
+            echo "run_type=none" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Enable and start Build Loop
+        if: steps.decide.outputs.run_type != 'none'
+        env:
+          RUN_TYPE: ${{ steps.decide.outputs.run_type }}
+          BRANCH: ${{ steps.decide.outputs.branch }}
+        run: |
+          # GitHub may have disabled Build Loop. The enable endpoint succeeds
+          # whether or not it is disabled.
+          gh api -X PUT "repos/$GH_REPO/actions/workflows/build_loop.yml/enable" --silent
+          gh workflow run build_loop.yml --ref "$BRANCH" -f run_type="$RUN_TYPE"
+          echo "### :rocket: Started \"4. Build Loop\" ($RUN_TYPE) on \`$BRANCH\`" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Nothing to do
+        if: steps.decide.outputs.run_type == 'none'
+        run: echo "No build request and not the weekly slot. Nothing to start." >> "$GITHUB_STEP_SUMMARY"
