@@ -79,10 +79,11 @@ PROJECTS=( \
     LoopKit:NightscoutService:dev \
     loopandlearn:OmnipodKit:next-dev \
     LoopKit:RileyLinkKit:dev \
-    LoopKit:RoundWhiteDiscKit:main \
+    airedev326:RoundWhiteDiscKit:main \
     LoopKit:TidepoolService:dev \
     LoopKit:EversenseKit:dev \
     LoopKit:MedtrumKit:dev \
+    jwoglom:TandemKit:loop-dev \
     Nutcasey:GlookoService:main \
     bastiaanv:DanaKit:loop-dev \
 )
