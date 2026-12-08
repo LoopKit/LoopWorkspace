@@ -3,7 +3,7 @@ run-name: Build Loop (${{ github.ref_name }})${{ inputs.run_type == 'weekly' && 
 on:
   # No schedule here: GitHub kept disabling this workflow when it had one.
   # "6. Off-Peak Build Dispatcher" owns the schedule, re-enables this workflow
-  # if needed, and starts it with run_type set to:
+  # right before each run, and starts it with run_type set to:
   #   requested - someone ran "5. Request Off-Peak Build"; always builds
   #   weekly    - Sunday check; builds if there are updates or if it is the
   #               2nd Sunday of the month, otherwise cancels

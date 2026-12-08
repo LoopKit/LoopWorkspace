@@ -24,17 +24,18 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
     steps:
-      - name: Make sure the dispatcher and Build Loop are enabled
+      # Build Loop is not enabled here: GitHub could disable it again before
+      # the off-peak run. The dispatcher enables it right before starting it.
+      - name: Make sure the dispatcher is enabled
         run: |
           # The enable endpoint succeeds whether or not the workflow is disabled.
-          for wf in off_peak_build_dispatcher.yml build_loop.yml; do
-            if gh api -X PUT "repos/$GH_REPO/actions/workflows/$wf/enable" --silent; then
-              echo "$wf is enabled."
-            else
-              echo "::error::Could not enable $wf. Enable it in the Actions tab."
-              exit 1
-            fi
-          done
+          wf=off_peak_build_dispatcher.yml
+          if gh api -X PUT "repos/$GH_REPO/actions/workflows/$wf/enable" --silent; then
+            echo "$wf is enabled."
+          else
+            echo "::error::Could not enable $wf. Enable it in the Actions tab."
+            exit 1
+          fi
 
       - name: Summary
         run: |
