@@ -1,11 +1,11 @@
-name: 6. Nightly Build Dispatcher
-run-name: Nightly Build Dispatcher
+name: 6. Off-Peak Build Dispatcher
+run-name: Off-Peak Build Dispatcher
 
 # Lightweight scheduled job that starts "4. Build Loop" when it is needed.
 # Build Loop itself has no schedule; this workflow owns the schedule instead.
 #
 # Each run:
-#   1. Looks for a successful "5. Request Build Tonight" run that is newer than
+#   1. Looks for a successful "5. Request Off-Peak Build" run that is newer than
 #      the latest Build Loop run on the same branch. If it finds one, it
 #      enables Build Loop (in case GitHub disabled it) and starts it with
 #      run_type=requested, which always builds.
@@ -14,7 +14,7 @@ run-name: Nightly Build Dispatcher
 #      upstream, build if there are new commits or on the second Sunday of the
 #      month, otherwise cancel.
 #
-# All times are in the US Eastern evening/night, outside US business hours:
+# Runs only at off-peak times, outside US business hours (US Eastern):
 #   00:17 UTC = 7:17 pm EST / 8:17 pm EDT
 #   03:17 UTC = 10:17 pm EST / 11:17 pm EDT
 #   06:17 UTC = 1:17 am EST / 2:17 am EDT
@@ -30,7 +30,7 @@ permissions:
   actions: write
 
 concurrency:
-  group: nightly-build-dispatcher
+  group: off-peak-build-dispatcher
   cancel-in-progress: false
 
 jobs:
@@ -49,7 +49,7 @@ jobs:
           set -o pipefail
 
           # Latest successful build request on any branch
-          request=$(gh run list --workflow request_build.yml --status success --limit 1 \
+          request=$(gh run list --workflow request_off_peak_build.yml --status success --limit 1 \
             --json createdAt,headBranch --jq '.[0] // empty')
 
           if [ -z "$request" ]; then
@@ -65,7 +65,7 @@ jobs:
           # Latest Build Loop run on that branch that did not end as cancelled
           # (a weekly run with nothing to build cancels itself, so it does not
           # count). In-progress and failed runs count, so a failed build is not
-          # retried every night.
+          # retried at every off-peak slot.
           last_build=$(gh run list --workflow build_loop.yml --branch "$branch" --limit 20 \
             --json createdAt,conclusion \
             --jq '[.[] | select(.conclusion != "cancelled")][0].createdAt // ""')
