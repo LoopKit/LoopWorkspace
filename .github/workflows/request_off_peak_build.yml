@@ -40,12 +40,21 @@ jobs:
     steps:
       - name: Make sure the Daily Build Check is enabled
         run: |
-          # The enable endpoint succeeds whether or not the workflow is disabled.
+          # Call the enable endpoint only when the workflow is not active.
+          # Enabling a workflow that is already active may stop GitHub from
+          # running its schedule: on a test fork, the Daily Build Check never
+          # ran after this step enabled it while it was already active.
           wf=daily_build_check.yml
-          if gh api -X PUT "repos/$GH_REPO/actions/workflows/$wf/enable" --silent; then
-            echo "$wf is enabled."
+          if ! state=$(gh api "repos/$GH_REPO/actions/workflows/$wf" --jq .state); then
+            echo "::error::Could not read the state of $wf. Check that it is enabled in the Actions tab."
+            exit 1
+          fi
+          if [ "$state" = active ]; then
+            echo "$wf is already enabled."
+          elif gh api -X PUT "repos/$GH_REPO/actions/workflows/$wf/enable" --silent; then
+            echo "$wf was $state; it is now enabled."
           else
-            echo "::error::Could not enable $wf. Enable it in the Actions tab."
+            echo "::error::Could not enable $wf (state: $state). Enable it in the Actions tab."
             exit 1
           fi
 
