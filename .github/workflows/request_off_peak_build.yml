@@ -2,7 +2,7 @@ name: 5. Request Off-Peak Build
 run-name: Request Off-Peak Build (${{ github.ref_name }})
 
 # Records a request to build Loop. The build itself starts later, at the next
-# off-peak time, outside US business hours, when "6. Off-Peak Build
+# off-peak time (03:17 UTC, 10:17 pm EST / 11:17 pm EDT), when "6. Off-Peak Build
 # Dispatcher" runs and finds this request.
 #
 # To build right away instead, run "4. Build Loop".
@@ -41,7 +41,7 @@ jobs:
         run: |
           {
             echo "### :hourglass_flowing_sand: Off-peak build requested for \`${{ github.ref_name }}\`"
-            echo "Loop will be built at the next off-peak time, outside US business hours (the first one is about 7 pm US Eastern)."
+            echo "Loop will be built at the next off-peak time: 03:17 UTC (10:17 pm EST / 11:17 pm EDT)."
             echo "Watch for a \"4. Build Loop\" run started by \"6. Off-Peak Build Dispatcher\"."
             echo ""
             echo "To build right away instead, run \"4. Build Loop\"."

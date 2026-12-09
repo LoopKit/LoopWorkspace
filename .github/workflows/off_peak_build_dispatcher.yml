@@ -9,22 +9,22 @@ run-name: Off-Peak Build Dispatcher
 #      the latest Build Loop run on the same branch. If it finds one, it
 #      enables Build Loop (in case GitHub disabled it) and starts it with
 #      run_type=requested, which always builds.
-#   2. On the Sunday slot only, if there was no request, it starts Build Loop
+#   2. On Sunday only, if there was no request, it starts Build Loop
 #      with run_type=weekly. That run keeps the old schedule behavior: sync with
 #      upstream, build if there are new commits or on the second Sunday of the
 #      month, otherwise cancel.
+#   3. If there is nothing to start, it cancels itself so the run shows the
+#      grey "cancelled" icon. A green check always means a build was started.
 #
-# Runs only at off-peak times, outside US business hours (US Eastern):
-#   00:17 UTC = 7:17 pm EST / 8:17 pm EDT
+# Runs once a day at an off-peak time, outside US business hours and away
+# from midnight UTC:
 #   03:17 UTC = 10:17 pm EST / 11:17 pm EDT
-#   06:17 UTC = 1:17 am EST / 2:17 am EDT
 
 on:
   workflow_dispatch:
   schedule:
-    - cron: "17 0,3 * * *"
-    - cron: "17 6 * * 1-6"
-    - cron: "17 6 * * 0" # Sunday: also the weekly sync and build check
+    - cron: "17 3 * * 1-6"
+    - cron: "17 3 * * 0" # Sunday: also the weekly sync and build check
 
 permissions:
   actions: write
@@ -40,7 +40,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
-      IS_WEEKLY_SLOT: ${{ github.event.schedule == '17 6 * * 0' }}
+      IS_WEEKLY_SLOT: ${{ github.event.schedule == '17 3 * * 0' }}
       WEEKLY_ENABLED: ${{ vars.SCHEDULED_BUILD != 'false' || vars.SCHEDULED_SYNC != 'false' }}
     steps:
       - name: Check for a build request
@@ -65,7 +65,7 @@ jobs:
           # Latest Build Loop run on that branch that did not end as cancelled
           # (a weekly run with nothing to build cancels itself, so it does not
           # count). In-progress and failed runs count, so a failed build is not
-          # retried at every off-peak slot.
+          # retried every day.
           last_build=$(gh run list --workflow build_loop.yml --branch "$branch" --limit 20 \
             --json createdAt,conclusion \
             --jq '[.[] | select(.conclusion != "cancelled")][0].createdAt // ""')
@@ -110,6 +110,13 @@ jobs:
           gh workflow run build_loop.yml --ref "$BRANCH" -f run_type="$RUN_TYPE"
           echo "### :rocket: Started \"4. Build Loop\" ($RUN_TYPE) on \`$BRANCH\`" >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Nothing to do
+      # Same approach as cancel_when_no_build in build_loop.yml: a run that
+      # started nothing shows as "cancelled" instead of "success".
+      - name: Cancel the run when there is nothing to start
         if: steps.decide.outputs.run_type == 'none'
-        run: echo "No build request and not the weekly slot. Nothing to start." >> "$GITHUB_STEP_SUMMARY"
+        run: |
+          echo "No build request and not the weekly check. Nothing to start, so this run is cancelled." >> "$GITHUB_STEP_SUMMARY"
+          gh run cancel ${{ github.run_id }}
+          # Keep the job alive until the cancellation lands, so the run ends as
+          # "cancelled" rather than completing successfully first.
+          sleep 300
