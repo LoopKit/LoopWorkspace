@@ -3,13 +3,17 @@ run-name: Request Off-Peak Build (${{ github.ref_name }})
 
 # Asks for a Loop build at an off-peak time, outside US business hours.
 #
-# - Run during off-peak hours (6 pm to 4 am US Eastern): Build Loop starts
-#   right away.
+# - Run during off-peak hours (8 pm to 4 am US Eastern on weekdays, or any
+#   time on Saturday or Sunday): Build Loop starts right away.
 # - Run at any other time: the request is recorded, and the build starts at
 #   the next "6. Daily Build Check" run (03:17 UTC,
 #   10:17 pm EST / 11:17 pm EDT).
 #
 # To build right away at any time, run "4. Build Loop".
+#
+# Off-peak hours come from a December 2026 survey of Build Loop runs in public
+# forks: from 8 pm to 4 am Eastern, and on weekends, macOS jobs got a runner
+# right away. During US business hours many jobs never got a runner.
 #
 # This workflow has no schedule, so GitHub never disables it. It also
 # re-enables the Daily Build Check in case GitHub disabled that one.
@@ -21,8 +25,9 @@ permissions:
   actions: write
 
 env:
-  # Off-peak hours in US Eastern time (24-hour clock): start <= hour or hour < end
-  OFF_PEAK_START_HOUR: 18
+  # Off-peak hours in US Eastern time (24-hour clock): start <= hour or hour < end.
+  # Saturday and Sunday (US Eastern) are off-peak all day.
+  OFF_PEAK_START_HOUR: 20
   OFF_PEAK_END_HOUR: 4
 
 jobs:
@@ -49,9 +54,14 @@ jobs:
         run: |
           # America/New_York handles the switch between EST and EDT.
           hour=$((10#$(TZ=America/New_York date +%H)))
-          echo "Current US Eastern time: $(TZ=America/New_York date '+%H:%M %Z')"
-          if (( hour >= OFF_PEAK_START_HOUR || hour < OFF_PEAK_END_HOUR )); then
+          weekday=$(TZ=America/New_York date +%u)   # 1 = Monday ... 7 = Sunday
+          echo "Current US Eastern time: $(TZ=America/New_York date '+%a %H:%M %Z')"
+          if (( weekday >= 6 )); then
             echo "off_peak=true" >> "$GITHUB_OUTPUT"
+            echo "reason=It is the weekend in US Eastern time" >> "$GITHUB_OUTPUT"
+          elif (( hour >= OFF_PEAK_START_HOUR || hour < OFF_PEAK_END_HOUR )); then
+            echo "off_peak=true" >> "$GITHUB_OUTPUT"
+            echo "reason=It is between 8 pm and 4 am US Eastern" >> "$GITHUB_OUTPUT"
           else
             echo "off_peak=false" >> "$GITHUB_OUTPUT"
           fi
@@ -67,7 +77,7 @@ jobs:
           gh workflow run build_loop.yml --ref "${{ github.ref_name }}" -f run_type=requested
           {
             echo "### :rocket: Off-peak now: started \"4. Build Loop\" on \`${{ github.ref_name }}\`"
-            echo "It is between 6 pm and 4 am US Eastern, so the build did not need to wait."
+            echo "${{ steps.time.outputs.reason }}, so the build did not need to wait."
           } >> "$GITHUB_STEP_SUMMARY"
 
       # Not off-peak: leave the request for the Daily Build Check. Build Loop is not
