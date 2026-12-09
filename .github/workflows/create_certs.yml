@@ -23,7 +23,7 @@ jobs:
   create_certs:
     name: Certificates
     needs: validate
-    runs-on: macos-26
+    runs-on: macos-15
     outputs:
       new_certificate_needed: ${{ steps.set_output.outputs.new_certificate_needed }}
   
