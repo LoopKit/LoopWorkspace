@@ -6,13 +6,13 @@ run-name: Request Off-Peak Build (${{ github.ref_name }})
 # - Run during off-peak hours (6 pm to 4 am US Eastern): Build Loop starts
 #   right away.
 # - Run at any other time: the request is recorded, and the build starts at
-#   the next daily "6. Off-Peak Build Dispatcher" run (03:17 UTC,
+#   the next "6. Daily Build Check" run (03:17 UTC,
 #   10:17 pm EST / 11:17 pm EDT).
 #
 # To build right away at any time, run "4. Build Loop".
 #
 # This workflow has no schedule, so GitHub never disables it. It also
-# re-enables the dispatcher in case GitHub disabled that one.
+# re-enables the Daily Build Check in case GitHub disabled that one.
 
 on:
   workflow_dispatch:
@@ -33,10 +33,10 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
     steps:
-      - name: Make sure the dispatcher is enabled
+      - name: Make sure the Daily Build Check is enabled
         run: |
           # The enable endpoint succeeds whether or not the workflow is disabled.
-          wf=off_peak_build_dispatcher.yml
+          wf=daily_build_check.yml
           if gh api -X PUT "repos/$GH_REPO/actions/workflows/$wf/enable" --silent; then
             echo "$wf is enabled."
           else
@@ -58,7 +58,7 @@ jobs:
 
       # Off-peak now: start Build Loop right away. Build Loop is enabled right
       # before it is started, because GitHub may have disabled it. This run is
-      # older than the Build Loop run it starts, so the dispatcher treats the
+      # older than the Build Loop run it starts, so the Daily Build Check treats the
       # request as handled.
       - name: Start Build Loop now
         if: steps.time.outputs.off_peak == 'true'
@@ -70,16 +70,16 @@ jobs:
             echo "It is between 6 pm and 4 am US Eastern, so the build did not need to wait."
           } >> "$GITHUB_STEP_SUMMARY"
 
-      # Not off-peak: leave the request for the dispatcher. Build Loop is not
+      # Not off-peak: leave the request for the Daily Build Check. Build Loop is not
       # enabled here, because GitHub could disable it again before then. The
-      # dispatcher enables it right before starting it.
-      - name: Leave the request for the dispatcher
+      # Daily Build Check enables it right before starting it.
+      - name: Leave the request for the Daily Build Check
         if: steps.time.outputs.off_peak != 'true'
         run: |
           {
             echo "### :hourglass_flowing_sand: Off-peak build requested for \`${{ github.ref_name }}\`"
             echo "Loop will be built at the next off-peak time: 03:17 UTC (10:17 pm EST / 11:17 pm EDT)."
-            echo "Watch for a \"4. Build Loop\" run started by \"6. Off-Peak Build Dispatcher\"."
+            echo "Watch for a \"4. Build Loop\" run started by \"6. Daily Build Check\"."
             echo ""
             echo "To build right away instead, run \"4. Build Loop\"."
           } >> "$GITHUB_STEP_SUMMARY"

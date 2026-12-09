@@ -2,7 +2,7 @@ name: 4. Build Loop
 run-name: Build Loop (${{ github.ref_name }})${{ inputs.run_type == 'weekly' && ' - weekly check' || inputs.run_type == 'requested' && ' - requested' || '' }}
 on:
   # No schedule here: GitHub kept disabling this workflow when it had one.
-  # "6. Off-Peak Build Dispatcher" owns the schedule, re-enables this workflow
+  # "6. Daily Build Check" owns the schedule, re-enables this workflow
   # right before each run, and starts it with run_type set to:
   #   requested - someone ran "5. Request Off-Peak Build"; always builds
   #   weekly    - Sunday check; builds if there are updates or if it is the
@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       run_type:
-        description: "Leave as manual. The other values are used by the Off-Peak Build Dispatcher."
+        description: "Leave as manual. The other values are used by the Daily Build Check."
         type: choice
         default: manual
         options:

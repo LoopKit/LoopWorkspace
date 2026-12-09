@@ -1,5 +1,5 @@
-name: 6. Off-Peak Build Dispatcher
-run-name: Off-Peak Build Dispatcher
+name: 6. Daily Build Check
+run-name: Daily Build Check
 
 # Lightweight scheduled job that starts "4. Build Loop" when it is needed.
 # Build Loop itself has no schedule; this workflow owns the schedule instead.
@@ -30,7 +30,7 @@ permissions:
   actions: write
 
 concurrency:
-  group: off-peak-build-dispatcher
+  group: daily-build-check
   cancel-in-progress: false
 
 jobs:
