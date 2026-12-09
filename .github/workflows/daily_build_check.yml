@@ -1,11 +1,11 @@
-name: 6. Daily Build Check
+name: Daily Build Check
 run-name: Daily Build Check
 
 # Lightweight scheduled job that starts "4. Build Loop" when it is needed.
 # Build Loop itself has no schedule; this workflow owns the schedule instead.
 #
 # Each run:
-#   1. Looks for a successful "5. Request Off-Peak Build" run that is newer than
+#   1. Looks for a successful "Request Off-Peak Build" run that is newer than
 #      the latest Build Loop run on the same branch. If it finds one, it
 #      enables Build Loop (in case GitHub disabled it) and starts it with
 #      run_type=requested, which always builds.
