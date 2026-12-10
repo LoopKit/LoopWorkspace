@@ -7,7 +7,8 @@ run-name: Request Off-Peak Build (${{ github.ref_name }})
 #   time on Saturday or Sunday): Build Loop starts right away.
 # - Run at any other time: the request is recorded, and the build starts at
 #   the next "Daily Build Check" run (03:17 UTC,
-#   10:17 pm EST / 11:17 pm EDT).
+#   10:17 pm EST / 11:17 pm EDT). If GitHub starts that run after off-peak
+#   hours have ended, the request waits for the following night.
 #
 # To build right away at any time, run "4. Build Loop".
 #
@@ -99,6 +100,7 @@ jobs:
             echo "### :hourglass_flowing_sand: Off-peak build requested for \`${{ github.ref_name }}\`"
             echo "Loop will be built at the next off-peak time: 03:17 UTC (10:17 pm EST / 11:17 pm EDT)."
             echo "Watch for a \"4. Build Loop\" run started by \"Daily Build Check\"."
+            echo "GitHub sometimes starts that check hours late. If it starts after off-peak hours end, it leaves the request for the next night."
             echo ""
             echo "To build right away instead, run \"4. Build Loop\"."
           } >> "$GITHUB_STEP_SUMMARY"

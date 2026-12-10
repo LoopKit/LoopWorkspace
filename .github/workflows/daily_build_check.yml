@@ -13,7 +13,10 @@ run-name: Daily Build Check
 #      with run_type=weekly. That run keeps the old schedule behavior: sync with
 #      upstream, build if there are new commits or on the second Sunday of the
 #      month, otherwise cancel.
-#   3. If there is nothing to start, it cancels itself so the run shows the
+#   3. If a scheduled run starts outside off-peak hours (GitHub sometimes
+#      starts scheduled runs many hours late), it does not start Build Loop.
+#      A request stays pending for the next Daily Build Check.
+#   4. If there is nothing to start, it cancels itself so the run shows the
 #      grey "cancelled" icon. A green check always means a build was started.
 #
 # Runs once a day at an off-peak time, outside US business hours and away
@@ -28,6 +31,13 @@ on:
 
 permissions:
   actions: write
+
+env:
+  # Same off-peak hours as "Request Off-Peak Build"; keep the two in step.
+  # US Eastern time (24-hour clock): start <= hour or hour < end.
+  # Saturday and Sunday (US Eastern) are off-peak all day.
+  OFF_PEAK_START_HOUR: 20
+  OFF_PEAK_END_HOUR: 4
 
 concurrency:
   group: daily-build-check
@@ -98,8 +108,28 @@ jobs:
             echo "run_type=none" >> "$GITHUB_OUTPUT"
           fi
 
+      # GitHub sometimes starts scheduled runs hours late. A late run that lands
+      # in US business hours would start Build Loop when macOS runners are often
+      # unavailable, so it starts nothing. Manual runs are not checked.
+      - name: Check that it is still off-peak
+        id: time
+        if: steps.decide.outputs.run_type != 'none' && github.event_name == 'schedule'
+        run: |
+          hour=$((10#$(TZ=America/New_York date +%H)))
+          weekday=$(TZ=America/New_York date +%u)   # 1 = Monday ... 7 = Sunday
+          now_eastern=$(TZ=America/New_York date '+%a %-I:%M %p %Z')
+          echo "Current US Eastern time: $now_eastern"
+          echo "now_utc=$(date -u '+%H:%M UTC')" >> "$GITHUB_OUTPUT"
+          echo "now_eastern=$now_eastern" >> "$GITHUB_OUTPUT"
+          if (( weekday >= 6 || hour >= OFF_PEAK_START_HOUR || hour < OFF_PEAK_END_HOUR )); then
+            echo "too_late=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "This scheduled run started during peak hours. Build Loop will not be started."
+            echo "too_late=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Enable and start Build Loop
-        if: steps.decide.outputs.run_type != 'none'
+        if: steps.decide.outputs.run_type != 'none' && steps.time.outputs.too_late != 'true'
         env:
           RUN_TYPE: ${{ steps.decide.outputs.run_type }}
           BRANCH: ${{ steps.decide.outputs.branch }}
@@ -113,9 +143,30 @@ jobs:
       # Same approach as cancel_when_no_build in build_loop.yml: a run that
       # started nothing shows as "cancelled" instead of "success".
       - name: Cancel the run when there is nothing to start
-        if: steps.decide.outputs.run_type == 'none'
+        if: steps.decide.outputs.run_type == 'none' || steps.time.outputs.too_late == 'true'
+        env:
+          RUN_TYPE: ${{ steps.decide.outputs.run_type }}
+          TOO_LATE: ${{ steps.time.outputs.too_late }}
+          NOW_UTC: ${{ steps.time.outputs.now_utc }}
+          NOW_EASTERN: ${{ steps.time.outputs.now_eastern }}
         run: |
-          echo "No build request and not the weekly check. Nothing to start, so this run is cancelled." >> "$GITHUB_STEP_SUMMARY"
+          if [ "$TOO_LATE" = "true" ]; then
+            {
+              echo "### :stop_sign: Scheduled run started too late to build"
+              echo "This run was scheduled for 03:17 UTC, but GitHub did not start it until $NOW_UTC ($NOW_EASTERN)."
+              echo "That is during peak hours, when macOS runners are often unavailable, so \"4. Build Loop\" was not started."
+              echo ""
+              if [ "$RUN_TYPE" = "requested" ]; then
+                echo "The build request is still pending. The next Daily Build Check that runs during off-peak hours will start the build."
+              else
+                echo "This week's weekly check was skipped. The next one is on Sunday."
+              fi
+              echo ""
+              echo "To build right away instead, run \"4. Build Loop\"."
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No build request and not the weekly check. Nothing to start, so this run is cancelled." >> "$GITHUB_STEP_SUMMARY"
+          fi
           gh run cancel ${{ github.run_id }}
           # Keep the job alive until the cancellation lands, so the run ends as
           # "cancelled" rather than completing successfully first.
