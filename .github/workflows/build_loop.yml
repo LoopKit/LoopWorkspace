@@ -212,26 +212,25 @@ jobs:
           # "cancelled" rather than completing successfully first.
           sleep 300
 
-  # Checks if Distribution certificate is present and valid, optionally nukes and
-  # creates new certs if the repository variable ENABLE_NUKE_CERTS == 'true'
-  # only run if a build is planned
-  check_certs:
-      needs: [check_status]
-      name: Check certificates
-      uses: ./.github/workflows/create_certs.yml
-      secrets: inherit
-      if: |
-        inputs.run_type != 'weekly' ||
-          (vars.SCHEDULED_BUILD != 'false' && needs.check_status.outputs.IS_SECOND_IN_MONTH == 'true') ||
-          (vars.SCHEDULED_SYNC != 'false' && needs.check_status.outputs.NEW_COMMITS == 'true' )
-
-  # Builds Loop
+  # Builds Loop. Certificates are assumed to be good, so a normal build needs
+  # only this one macOS runner. If the build cannot get its certificate or
+  # profiles, the job checks the certificates, renews them if needed (and
+  # allowed by ENABLE_NUKE_CERTS), and builds again on the same runner.
   build:
     name: Build
-    needs: [check_certs, check_status]
+    needs: [check_status]
     runs-on: xcode-27
     permissions:
       contents: write
+    outputs:
+      stage: ${{ steps.after_build.outputs.stage }}
+    env:
+      TEAMID: ${{ secrets.TEAMID }}
+      GH_PAT: ${{ secrets.GH_PAT }}
+      FASTLANE_KEY_ID: ${{ secrets.FASTLANE_KEY_ID }}
+      FASTLANE_ISSUER_ID: ${{ secrets.FASTLANE_ISSUER_ID }}
+      FASTLANE_KEY: ${{ secrets.FASTLANE_KEY }}
+      MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
     if:
       | # builds when started manually or by request; if weekly: once a month or when new commits are found
       inputs.run_type != 'weekly' ||
@@ -294,27 +293,75 @@ jobs:
       - name: Sync clock
         run: sudo sntp -sS time.windows.com
 
+      # FORCE_NUKE_CERTS: revoke and recreate certificates before building.
+      - name: Nuke certificates (FORCE_NUKE_CERTS)
+        if: vars.FORCE_NUKE_CERTS == 'true'
+        run: |
+          echo "::warning::‼️ Nuking of certificates was forced because the repository variable FORCE_NUKE_CERTS is set to 'true'."
+          bundle exec fastlane nuke_certs
+          bundle exec fastlane certs
+          echo "::warning::⚠️ All Distribution certificates and TestFlight profiles have been revoked and recreated."
+          echo "::warning::❗️ If you have other apps being distributed by GitHub Actions / Fastlane / TestFlight that does not renew certificates automatically, please run the '3. Create Certificates' workflow for each of these apps to allow these apps to be built."
+          echo "::warning::✅ But don't worry about your existing TestFlight builds, they will keep working!"
+
       # Build signed Loop IPA file
       - name: Fastlane Build & Archive
+        id: build
+        continue-on-error: true
         run: bundle exec fastlane build_loop
+
+      # Runs only when the build failed. Checks the Distribution certificate
+      # when the build failed while getting the certificate and profiles
+      # (stage "match") or while compiling and signing (stage "compile"), and
+      # fixes it so the next step can build again. Any other failure ends the job.
+      - name: Check certificates after a failed build
+        id: after_build
+        if: steps.build.outcome == 'failure'
         env:
-          TEAMID: ${{ secrets.TEAMID }}
-          GH_PAT: ${{ secrets.GH_PAT }}
-          FASTLANE_KEY_ID: ${{ secrets.FASTLANE_KEY_ID }}
-          FASTLANE_ISSUER_ID: ${{ secrets.FASTLANE_ISSUER_ID }}
-          FASTLANE_KEY: ${{ secrets.FASTLANE_KEY }}
-          MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
+          ENABLE_NUKE_CERTS: ${{ vars.ENABLE_NUKE_CERTS }}
+        run: |
+          stage=$(cat fastlane/build_stage.txt 2>/dev/null | tr -d '\r\n')
+          stage=${stage:-unknown}
+          echo "stage=$stage" >> "$GITHUB_OUTPUT"
+          if [ "$stage" != "match" ] && [ "$stage" != "compile" ]; then
+            echo "::error::❌ The build failed before reaching the certificate step (stage: $stage). See the \"Fastlane Build & Archive\" step for details."
+            exit 1
+          fi
+
+          rm -f fastlane/new_certificate_needed.txt
+          bundle exec fastlane check_and_renew_certificates
+          cert_status=$(cat fastlane/new_certificate_needed.txt 2>/dev/null | tr -d '\r\n')
+
+          if [ "$cert_status" = "true" ]; then
+            enable_nuke=$(echo "$ENABLE_NUKE_CERTS" | tr '[:upper:]' '[:lower:]')
+            if [ "$enable_nuke" != "true" ]; then
+              echo "::error::❌ No valid distribution certificate found. Automated renewal of certificates was skipped because the repository variable ENABLE_NUKE_CERTS is not set to 'true'."
+              exit 1
+            fi
+            bundle exec fastlane nuke_certs
+            bundle exec fastlane certs
+            echo "::warning::⚠️ All Distribution certificates and TestFlight profiles have been revoked and recreated."
+            echo "::warning::❗️ If you have other apps being distributed by GitHub Actions / Fastlane / TestFlight that does not renew certificates automatically, please run the '3. Create Certificates' workflow for each of these apps to allow these apps to be built."
+            echo "::warning::✅ But don't worry about your existing TestFlight builds, they will keep working!"
+          elif [ "$stage" = "compile" ]; then
+            echo "::error::❌ The build failed, and the Distribution certificate is valid. See the \"Fastlane Build & Archive\" step for details."
+            exit 1
+          elif bundle exec fastlane certs; then
+            # The certificate is valid; this creates missing or invalid profiles.
+            echo "::notice::The Distribution certificate is valid. Missing or invalid profiles were recreated."
+          else
+            echo "::error::❌ Fastlane Match could not use the Distribution certificate in your Match-Secrets repository, and automated renewal will not run because another valid certificate exists. Delete https://github.com/${{ github.repository_owner }}/Match-Secrets and run action again: https://loopkit.github.io/loopdocs/browser/bb-errors/#delete-match-secrets"
+            exit 1
+          fi
+
+      - name: Build again after fixing certificates
+        id: rebuild
+        if: steps.build.outcome == 'failure'
+        run: bundle exec fastlane build_loop
 
       # Upload to TestFlight
       - name: Fastlane upload to TestFlight
         run: bundle exec fastlane release
-        env:
-          TEAMID: ${{ secrets.TEAMID }}
-          GH_PAT: ${{ secrets.GH_PAT }}
-          FASTLANE_KEY_ID: ${{ secrets.FASTLANE_KEY_ID }}
-          FASTLANE_ISSUER_ID: ${{ secrets.FASTLANE_ISSUER_ID }}
-          FASTLANE_KEY: ${{ secrets.FASTLANE_KEY }}
-          MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
 
       # Upload Build artifacts
       - name: Upload build log, IPA and Symbol artifacts
@@ -325,3 +372,12 @@ jobs:
           path: |
             artifacts
             buildlog
+
+  # A build that failed before reaching the certificate step usually has a
+  # problem with a secret. Run the secret checks to say which one.
+  validate:
+    name: Validate secrets after a failed build
+    needs: build
+    if: failure() && needs.build.outputs.stage == 'setup'
+    uses: ./.github/workflows/validate_secrets.yml
+    secrets: inherit
