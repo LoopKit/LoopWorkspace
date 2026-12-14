@@ -91,4 +91,6 @@ of these before, so check them even when a file merges cleanly.
 | Mute All App Sounds callout | LoopKit | The critical-alerts warning shows only when critical alerts are on; otherwise "All app sounds will be muted". Tidepool always shows the critical one. |
 | Favorite food saves without a food type | Loop | `saveFavoriteFoodButtonDisabled` has no food-type check (LoopKit/Loop#2136). |
 | LoopKit CI config | LoopKit | Keep DIY's inline `working_directory` (LoopKit/LoopKit#607) and `package` job; take only Tidepool's Xcode version bumps. |
+| Uncertain bolus delivery is not rethrown | Loop | `DeviceDataManager.enactBolus` rethrows pump failures (tidepool-org/Loop#951) but not `uncertainDelivery`: DIY treats an uncertain bolus as delivered, and a remote bolus reported as failed could be resent. |
+| Widget pre-meal button | Loop | DIY doesn't take tidepool-org/Loop#956, which removes the widget's separate pre-meal button and adds Tidepool's presets color. |
 | Siri and Shortcuts intents | Loop | Enabled in DIY. Tidepool's `SIRI_DISABLED` only skips the authorization prompt; if Tidepool starts stripping the intent extension, keep it in DIY. |
