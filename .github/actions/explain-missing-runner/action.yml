@@ -1,0 +1,52 @@
+name: Explain a missing runner
+description: >
+  When GitHub cannot give a job a runner, the job never starts and ends as
+  "cancelled" after about 15 minutes, with only the message "The job was not
+  acquired by Runner of type hosted even after multiple attempts". This mostly
+  happens to macOS jobs during US business hours. This action finds such jobs
+  in the current run and explains what happened and when to try again.
+inputs:
+  token:
+    description: Token that can read this repository's Actions runs (GH_PAT).
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Check whether GitHub could not provide a runner
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+        REPO: ${{ github.repository }}
+        RUN_ID: ${{ github.run_id }}
+        RUN_ATTEMPT: ${{ github.run_attempt }}
+      run: |
+        # Jobs of this run that ended without ever getting a runner.
+        jobs=$(gh api "repos/$REPO/actions/runs/$RUN_ID/attempts/$RUN_ATTEMPT/jobs" --paginate \
+          --jq '.jobs[] | select(.conclusion == "cancelled" and (.runner_id // 0) == 0) | "\(.id)\t\(.name)"')
+        names=()
+        while IFS=$'\t' read -r id name; do
+          [ -n "$id" ] || continue
+          if gh api "repos/$REPO/check-runs/$id/annotations" --jq '.[].message' | grep -q "was not acquired by Runner"; then
+            names+=("$name")
+          fi
+        done <<< "$jobs"
+
+        if [ ${#names[@]} -eq 0 ]; then
+          echo "No job in this run was left without a runner."
+          exit 0
+        fi
+
+        now_eastern=$(TZ=America/New_York date '+%A %-I:%M %p')
+        advice="Run it again outside US business hours: on weekdays between 8 pm and 4 am US Eastern time, or any time on Saturday or Sunday. It is now $now_eastern US Eastern time."
+        for name in "${names[@]}"; do
+          echo "::error title=GitHub could not provide a runner::The \"$name\" job could not start because GitHub had no runner available for it at this time. This is not a problem with your setup or your secrets, and nothing needs to change. $advice"
+        done
+        {
+          echo "### :hourglass: GitHub could not provide a runner"
+          echo "GitHub reported: \"The job was not acquired by Runner of type hosted even after multiple attempts\" for: ${names[*]}."
+          echo ""
+          echo "This means GitHub could not provide the resources (a macOS runner) to run this job at this moment. It is not a problem with your setup or your secrets, and nothing needs to change."
+          echo ""
+          echo "$advice Runners are hardest to get on weekdays from about 8 am to 6 pm US Eastern time."
+        } >> "$GITHUB_STEP_SUMMARY"
+        exit 1
