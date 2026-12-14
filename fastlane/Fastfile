@@ -26,6 +26,11 @@ ENV["FASTLANE_XCODEBUILD_SETTINGS_TIMEOUT"] = "120"
 platform :ios do
   desc "Build Loop"
   lane :build_loop do
+    # Record how far the build got, so the workflow can tell a certificate
+    # or profile problem (stage "match") from other failures.
+    stage_file = File.expand_path('build_stage.txt')
+    File.write(stage_file, 'setup')
+
     setup_ci if ENV['CI']
     
     update_project_team(
@@ -51,6 +56,7 @@ platform :ios do
       build_number: current_build_number
     )      
     
+    File.write(stage_file, 'match')
     match(
       type: "appstore",
       git_basic_authorization: Base64.strict_encode64("#{GITHUB_REPOSITORY_OWNER}:#{GH_PAT}"),
@@ -63,6 +69,7 @@ platform :ios do
         "com.#{TEAMID}.loopkit.Loop.LoopWidgetExtension"
       ]
     )
+    File.write(stage_file, 'compile')
 
     mapping = Actions.lane_context[
       SharedValues::MATCH_PROVISIONING_PROFILE_MAPPING

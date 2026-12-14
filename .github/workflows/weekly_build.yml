@@ -1,0 +1,44 @@
+name: Weekly Build
+run-name: Weekly Build (${{ github.ref_name }})${{ inputs.run_type == 'manual' && ' - manual' || '' }}
+
+# Every Saturday, runs "4. Build Loop" inside this run, as a reusable workflow.
+# Build Loop syncs with upstream, then builds if there are new commits or if it
+# is the 2nd week of the month (monthly build). Otherwise the whole run cancels
+# itself, so it shows grey instead of green.
+#
+# Why it works this way:
+# - GitHub kept disabling build_loop.yml while it had its own schedule. A Build
+#   Loop run started separately (workflow_dispatch) could also get stuck in
+#   "queued" if GitHub disabled the workflow before the run was queued. Calling
+#   it from here needs no enabling and starts no separate run, and it works
+#   even while "4. Build Loop" is disabled.
+# - GitHub often starts scheduled runs many hours late. Saturday 03:17 UTC is
+#   Friday 10:17 pm US Eastern, so even a 20-hour delay still lands on Saturday,
+#   when macOS runners are easier to get than during US business hours.
+#
+# The repository variables SCHEDULED_SYNC and SCHEDULED_BUILD still turn the
+# weekly sync and the monthly build on or off.
+
+on:
+  schedule:
+    - cron: "17 3 * * 6" # Saturday 03:17 UTC
+  workflow_dispatch:
+    inputs:
+      run_type:
+        description: "weekly: build only if there are updates or a monthly build is due. manual: always build."
+        type: choice
+        default: weekly
+        options:
+          - weekly
+          - manual
+
+jobs:
+  build_loop:
+    name: Build Loop
+    permissions:
+      contents: write
+      actions: write
+    uses: ./.github/workflows/build_loop.yml
+    with:
+      run_type: ${{ inputs.run_type || 'weekly' }}
+    secrets: inherit
