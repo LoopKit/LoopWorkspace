@@ -17,6 +17,15 @@ on:
           - manual
           - requested
           - weekly
+  # Lets "Weekly Build" run these jobs inside its own run, so nothing has to
+  # be started separately (a separately started run can get stuck in
+  # "queued" if GitHub disables this workflow before the run is queued).
+  workflow_call:
+    inputs:
+      run_type:
+        description: "manual (always build) or weekly (build only if there are updates or a monthly build is due)"
+        type: string
+        default: manual
 
 env:
   GH_PAT: ${{ secrets.GH_PAT }}

@@ -1,0 +1,30 @@
+name: Weekly Build
+run-name: Weekly Build (${{ github.ref_name }}) - ${{ inputs.run_type }}
+
+# TEST VERSION, manual only. Runs "4. Build Loop" inside this run (as a
+# reusable workflow) instead of starting it as a separate run. Nothing is
+# enabled or dispatched, so this should work even while GitHub has
+# "4. Build Loop" disabled. If it does, this workflow gets the Saturday
+# schedule and replaces "Daily Build Check" and "Request Off-Peak Build".
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_type:
+        description: "weekly: build only if there are updates or a monthly build is due. manual: always build."
+        type: choice
+        default: weekly
+        options:
+          - weekly
+          - manual
+
+jobs:
+  build_loop:
+    name: Build Loop
+    permissions:
+      contents: write
+      actions: write
+    uses: ./.github/workflows/build_loop.yml
+    with:
+      run_type: ${{ inputs.run_type }}
+    secrets: inherit
