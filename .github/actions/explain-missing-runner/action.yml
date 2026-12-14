@@ -55,10 +55,10 @@ runs:
         done
         {
           echo "### :hourglass: GitHub was too busy to run this"
-          echo "GitHub did not have a computer free to run: ${names[*]}. It shows this as \"The job was not acquired by Runner of type hosted even after multiple attempts\"."
-          echo ""
           echo "Nothing is wrong with your setup or your secrets, and you don't need to change anything."
           echo ""
           echo "$advice GitHub is busiest on weekdays from about 8 am to 6 pm US Eastern time."
+          echo ""
+          echo "GitHub did not have a computer free to run: ${names[*]}. It shows this as \"The job was not acquired by Runner of type hosted even after multiple attempts\"."
         } >> "$GITHUB_STEP_SUMMARY"
         exit 1
