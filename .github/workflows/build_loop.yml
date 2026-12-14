@@ -27,7 +27,6 @@ jobs:
     name: Check status to decide whether to build
     permissions:
       contents: write
-      actions: write
     outputs:
       NEW_COMMITS: ${{ steps.sync.outputs.has_new_commits }}
       IS_SECOND_IN_MONTH: ${{ steps.date-check.outputs.is_second_instance }}
@@ -120,25 +119,6 @@ jobs:
           # Exit unsuccessfully if secret validation failed.
           if [ $failed ]; then
             exit 2
-          fi
-
-      # "Weekly Build" runs this workflow every Saturday. GitHub disables a
-      # scheduled workflow in a fork after 60 days without activity, so every
-      # Build Loop run turns it back on. The enable call is made only when the
-      # workflow is not active.
-      - name: Keep Weekly Build enabled
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          wf=weekly_build.yml
-          if ! state=$(gh api "repos/${{ github.repository }}/actions/workflows/$wf" --jq .state); then
-            echo "::warning::Could not read the state of $wf. Check that \"Weekly Build\" is enabled in the Actions tab."
-          elif [ "$state" = "active" ]; then
-            echo "\"Weekly Build\" is enabled."
-          elif gh api -X PUT "repos/${{ github.repository }}/actions/workflows/$wf/enable" --silent; then
-            echo "::notice::\"Weekly Build\" was $state; it is now enabled."
-          else
-            echo "::warning::Could not enable $wf (state: $state). Enable \"Weekly Build\" in the Actions tab."
           fi
 
       # Same check as in "1. Validate Secrets". Build Loop no longer runs that

@@ -17,8 +17,7 @@ run-name: Weekly Build (${{ github.ref_name }})${{ inputs.run_type == 'manual' &
 #   when macOS runners are easier to get than during US business hours.
 #
 # The repository variables SCHEDULED_SYNC and SCHEDULED_BUILD still turn the
-# weekly sync and the monthly build on or off. "4. Build Loop" re-enables this
-# workflow if GitHub disabled it, so building by hand keeps it running.
+# weekly sync and the monthly build on or off.
 
 on:
   schedule:
