@@ -9,6 +9,13 @@ inputs:
   token:
     description: Token that can read this repository's Actions runs (GH_PAT).
     required: true
+  only_for_workflow:
+    description: >
+      Workflow file name, such as validate_secrets.yml. When set, explain only
+      if this run was started from that workflow, not when another workflow
+      called it (the calling workflow explains it then).
+    required: false
+    default: ""
 runs:
   using: composite
   steps:
@@ -19,7 +26,16 @@ runs:
         REPO: ${{ github.repository }}
         RUN_ID: ${{ github.run_id }}
         RUN_ATTEMPT: ${{ github.run_attempt }}
+        ONLY_FOR_WORKFLOW: ${{ inputs.only_for_workflow }}
       run: |
+        if [ -n "$ONLY_FOR_WORKFLOW" ]; then
+          run_path=$(gh api "repos/$REPO/actions/runs/$RUN_ID" --jq '.path')
+          if [ "${run_path##*/}" != "$ONLY_FOR_WORKFLOW" ]; then
+            echo "This run was started from $run_path, which explains a missing runner itself."
+            exit 0
+          fi
+        fi
+
         # Jobs of this run that ended without ever getting a runner.
         jobs=$(gh api "repos/$REPO/actions/runs/$RUN_ID/attempts/$RUN_ATTEMPT/jobs" --paginate \
           --jq '.jobs[] | select(.conclusion == "cancelled" and (.runner_id // 0) == 0) | "\(.id)\t\(.name)"')
