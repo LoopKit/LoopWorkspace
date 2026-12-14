@@ -1,5 +1,5 @@
 {
-  "originHash" : "0e70a832638546aa92348c9d30d61b0dd3956ffa8fd15c27e309e96f15cd63d3",
+  "originHash" : "0fab856591af50d2dee8f35e4f274eacb948a1d374fc5387fdbe3e9850e7a4da",
   "pins" : [
     {
       "identity" : "amplitude-ios",
@@ -89,6 +89,15 @@
       "state" : {
         "revision" : "95ba89b494aaff5f3cd2933c03b9a890323dbf2c",
         "version" : "1.13.0"
+      }
+    },
+    {
+      "identity" : "elbbeptransport",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/dabear/elbbepTransport.git",
+      "state" : {
+        "revision" : "b8c560bdb8a15c41eb45446273db5e43ad61a3b7",
+        "version" : "1.4.13"
       }
     },
     {
