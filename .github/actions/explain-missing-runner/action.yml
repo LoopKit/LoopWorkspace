@@ -1,19 +1,16 @@
 name: Explain a missing runner
 description: >
-  When GitHub cannot give a job a runner, the job never starts and ends as
-  "cancelled" after about 15 minutes, with only the message "The job was not
-  acquired by Runner of type hosted even after multiple attempts". This mostly
-  happens to macOS jobs during US business hours. This action finds such jobs
-  in the current run and explains what happened and when to try again.
+  Explains GitHub's "The job was not acquired by Runner" message: GitHub had no
+  runner for the job at that time, mostly for macOS jobs during US business
+  hours. The job never starts and is reported as "abandoned".
 inputs:
   token:
     description: Token that can read this repository's Actions runs (GH_PAT).
     required: true
   only_for_workflow:
     description: >
-      Workflow file name, such as validate_secrets.yml. When set, explain only
-      if this run was started from that workflow, not when another workflow
-      called it (the calling workflow explains it then).
+      Workflow file name, such as validate_secrets.yml. Explain only when the
+      run was started from this workflow, not when another workflow called it.
     required: false
     default: ""
 runs:
@@ -36,7 +33,6 @@ runs:
           fi
         fi
 
-        # Jobs of this run that ended without ever getting a runner.
         jobs=$(gh api "repos/$REPO/actions/runs/$RUN_ID/attempts/$RUN_ATTEMPT/jobs" --paginate \
           --jq '.jobs[] | select(.conclusion == "cancelled" and (.runner_id // 0) == 0) | "\(.id)\t\(.name)"')
         names=()
