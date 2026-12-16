@@ -44,6 +44,25 @@ To inject [ImpossiBLE](https://github.com/mickeyl/ImpossiBLE) too, for simulated
 `IMPOSSIBLE_DYLIB` (phone) and `IMPOSSIBLE_DYLIB_WATCH` (watch) to its Simulator builds; other
 `SIMCTL_CHILD_*` variables reach the apps as usual.
 
+## The Digital Crown
+
+`simlink.sh crown <points> [steps] [seconds]` turns the watch's crown from the Mac, with the event
+Simulator.app sends when the pointer scrolls over the crown (`crown.m`, built on first use; it calls
+SimulatorKit's private `IndigoHIDMessageForDigitalCrownEvent`). `<points>` is a scroll distance;
+positive scrolls down and raises a crown-driven value. It needs no UI test runner.
+
+watchOS accelerates fast turns, as on a device, so a distance gives no fixed change in value: slow
+turns of 30-point events come to about 50 points per step of Loop's carb entry, a fast 400 points to
+over 30. To set a value, `crown-to` turns and reads until a command prints it:
+
+```sh
+W=<watch udid>
+./simlink.sh crown-to 42 "axe describe-ui --udid $W | grep -o '\"AXLabel\" : \"[0-9]*\"' | sed -n 2p | tr -dc 0-9"
+```
+
+([AXe](https://github.com/cameroncooke/AXe) reads the screen there; any command that prints the
+current value will do.)
+
 ## Limits
 
 - The control file (`/tmp/simlink`) and queue (`/tmp/simlink-queue`) are shared by every pair on the

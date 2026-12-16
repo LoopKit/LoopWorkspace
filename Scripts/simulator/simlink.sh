@@ -10,6 +10,8 @@
 #   simlink.sh down|up                  the phone out of the watch's reach, and back
 #   simlink.sh slow <s> [large]         live messages (or only those over 2 KB) arrive <s> late
 #   simlink.sh status                   the pair, the apps and the link
+#   simlink.sh crown <points> [steps] [s]   turn the watch's crown; positive scrolls down
+#   simlink.sh crown-to <value> <command>   turn it until <command> prints <value>
 #
 # Environment: SIMLINK_FILE (control file, default /tmp/simlink), SIMLINK_QUEUE (default
 # /tmp/simlink-queue), SIMLINK_STATE (where the pair is remembered, default
@@ -107,6 +109,33 @@ launch() {
 		xcrun simctl launch "$dev" "$id"
 }
 
+crown() { # points [steps] [seconds]
+	need_pair
+	[ "$here/crown.m" -ot "$state/crown" ] || clang -fobjc-arc -framework Foundation "$here/crown.m" -o "$state/crown"
+	"$state/crown" "$WATCH" "$@"
+}
+
+# watchOS accelerates fast turns, so a value is reached as by hand: slow turns (30-point events,
+# 0.1 s apart), each sized from how far the last one moved the value, and a read after each.
+crown_to() { # value command
+	i=0 rate=0 last=$1 pts=0
+	while v=$(sh -c "$2"); [ "$v" != "$1" ]; do
+		i=$((i + 1)); [ $i -gt 40 ] && { echo "crown-to: at $v, not $1" >&2; exit 1; }
+		read -r rate pts steps <<-EOF
+		$(python3 -c "
+target, v, last, rate, pts = $1, $v, $last, $rate, $pts
+if pts and v != last: rate = abs(v - last) / pts
+p = min(max(abs(target - v) / rate * 0.8 if rate else 30, 30), 600)
+print(rate, round(p if target > v else -p), max(1, round(p / 30)))")
+		EOF
+		last=$v
+		crown "$pts" "$steps" "$(echo "$steps * 0.1" | bc)"
+		pts=${pts#-}
+		sleep 0.6
+	done
+	echo "crown: $v"
+}
+
 status() {
 	echo "phone ${PHONE:-none} (${PHONE_ID:-no app}), watch ${WATCH:-none} (${WATCH_ID:-no app})"
 	[ -n "$WATCH" ] && xcrun simctl list pairs | grep -A3 "$WATCH" | sed -n 's/.*(\(active, [a-z]*\)).*/pair: \1/p' | head -1
@@ -123,5 +152,7 @@ down) echo down >"$LINK"; echo "link: down" ;;
 up) rm -f "$LINK"; echo "link: up" ;;
 slow) echo "slow ${2:-4}${3:+ $3}" >"$LINK"; echo "link: ${3:+large }live messages ${2:-4} s late" ;;
 status) status ;;
-*) sed -n '2,18p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+crown) shift; [ $# -ge 1 ] || { echo "crown <points> [steps] [seconds]" >&2; exit 2; }; crown "$@" ;;
+crown-to) [ $# -eq 3 ] || { echo "crown-to <value> <command>" >&2; exit 2; }; crown_to "$2" "$3" ;;
+*) sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac
