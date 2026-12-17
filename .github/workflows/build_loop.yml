@@ -2,9 +2,10 @@ name: 4. Build Loop
 run-name: Build Loop (${{ github.ref_name }})
 on:
   # No schedule here: GitHub kept disabling this workflow when it had one.
-  # "Weekly Build" runs it every Saturday by calling it (workflow_call) with
-  # run_type "weekly": build if there are updates or if it is the 2nd week of
-  # the month, otherwise cancel. Started by hand, it always builds.
+  # The "Weekly Build" experiment, which called this workflow every Saturday,
+  # was disabled by GitHub too, so it was removed. Automatic build attempts
+  # are off while that is being worked out; start this workflow by hand.
+  # The workflow_call trigger and run_type "weekly" are kept for that work.
   workflow_dispatch:
   workflow_call:
     inputs:
