@@ -1,0 +1,5 @@
+# LoopUITests scenarios that fail on dev for a known reason. One per line:
+#   <Feature> / <ScenarioName> | <reason, card>
+# regression.sh reports any other failure as NEW FAIL, and any listed scenario that passes as NOW PASS.
+Bolus / BolusRecommendedBolusUpdatesAfterNewCGMDataIsReceived | LOOP-1777: after the setup backfill the next mock CGM reading can be ~10 min away, past the 5 min wait (DIYLOOP-220)
+Bolus / BolusRecommendedBolusValueUpdatesWhenFreshCGMDataIsReceivedWhileOnScreen | LOOP-1818: alert lost under High Glucose (DIYLOOP-224, fix pending)

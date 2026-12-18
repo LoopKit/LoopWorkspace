@@ -1,0 +1,33 @@
+{
+  "source": "LoopWorkspace dev b5bcc62, 2026-12-18, iPhone 17 / iOS 27.0 simulator",
+  "totals": {
+    "passed": 5326,
+    "failed": 0,
+    "skipped": 3
+  },
+  "known_failures": [],
+  "known_flaky_messages": {
+    "for testOpenLoopCancelsTempBasal()": "late dosing-decision store fulfills a finished test's expectation; fix in LoopKit/Loop#2746",
+    "Crash: Loop at -[XCTestExpectation fulfill]": "same crash as above, reported against whichever test was running; LoopKit/Loop#2746"
+  },
+  "bundles": {
+    "LoopKitTests": 597,
+    "CGMBLEKitTests": 38,
+    "LoopTests": 475,
+    "LoopKitHostedTests": 58,
+    "MockKitTests": 18,
+    "NightscoutServiceKitTests": 22,
+    "G7SensorKitTests": 212,
+    "MinimedKitTests": 165,
+    "RileyLinkBLEKitTests": 3,
+    "OmniTests": 258,
+    "MedtrumKitTests": 70,
+    "TandemKitTests": 2872,
+    "TidepoolServiceKitTests": 81,
+    "EversenseKitTests": 46,
+    "LibreLoopTests": 18,
+    "DanaKitTests": 103,
+    "LoopAlgorithmTests": 218,
+    "RoundWhiteDiscKitTests": 75
+  }
+}
