@@ -429,4 +429,4 @@ Upgrading to a `dev` build migrates your local data store forward automatically.
 **Going back to a `main` or `dev-3.14` build in place also works** — it migrates the store
 back down and keeps your glucose, carbs, insulin and dosing history. Only the details
 added by the newer build are dropped, such as backfill flags and when each reading was
-received. See the Developer / Sync Notes for the mechanism.
+received.
