@@ -3,7 +3,7 @@
 *User-facing guide to the changes on the `dev` line, from the Tidepool → DIY
 syncs (2026-03-10, 2026-05-11 and 2026-10-12) plus everything DIY has added since.*
 
-Last updated: 2026-12-15.
+Last updated: 2026-12-19.
 
 This document explains **what changed for you as a user**.
 
@@ -240,6 +240,14 @@ a fault never ends delivery before the pod's last answer, and doses confused by 
 set back are counted in full instead of stopping looping. Pod setup also recovers more
 reliably after a communication loss during pairing and priming.
 
+**Switching pumps no longer leaves a stale suspend.** Before, if a pump was suspended
+when you removed it, Loop kept counting the suspend after the switch: the suspend bar
+stayed up and active insulin kept falling, so Loop dosed more than it should. Now a
+suspend ends as soon as the new pump reports that it is delivering insulin. When you
+delete a pump in Loop, the first hour without a pump counts as no insulin delivered and
+any time after that as your scheduled basal. A Medtronic pump that is actually suspended
+when you set it up is now shown as suspended.
+
 ### CGMs
 - **Dexcom G7, ONE+ and Stelo, paired directly** — **new**. Pair the sensor with its
   4-digit code; the Dexcom app isn't needed. Loop handles warm-up, backfill, calibration
@@ -250,7 +258,9 @@ reliably after a communication loss during pairing and priming.
   shown as **Sensor Failed** until it's replaced, and calibration advice is shown once,
   split into before, how, and after. Reading alongside the Dexcom app misses fewer
   readings, and a new sensor starting in the Dexcom app no longer gets failed pairing
-  attempts from Loop.
+  attempts from Loop. Switching a sensor from reading alongside the Dexcom app to pairing
+  it directly now finds the sensor, and direct pairing sends the sensor its certificates
+  without pauses, so it finishes sooner.
 - **G7 on the Apple Watch** — with **Read on Apple Watch** on in the G7 settings, the
   watch reads the sensor itself, so readings carry on when your phone is out of range.
 - **FreeStyle Libre 2 Gen 2** — **new**, via LibreTransmitter (pair over NFC, stream
@@ -302,6 +312,10 @@ means faster, more predictable behavior and some concrete improvements Tidepool 
 - **Manual glucose entries and calibrations don't drive momentum** — they're kept out of
   momentum and insulin counteraction, and show as a slightly larger red dot on the phone
   and watch charts.
+- **A fingerstick runs the loop** — when your CGM is down and you enter a fingerstick
+  from the bolus screen, Loop runs right away instead of staying red until the CGM comes
+  back, and automatic dosing can act on it. The loop goes red again about 15 minutes
+  later if the CGM is still down.
 - **The display forecast now projects ongoing suspends and manual temp basals**, so the
   prediction curve reflects what the pump is actually doing.
 
@@ -385,7 +399,8 @@ Nightscout and Tidepool.
   diagnostic report yourself, open a GitHub issue, or export critical event logs. You can
   view the diagnostic report before sending it. The diagnostic report now includes your
   services' state and the history of Loop builds installed on the phone, and exported
-  critical event logs include preset history.
+  critical event logs include preset history. When the diagnostic report is too large and
+  has to be trimmed, it keeps the newest log entries.
 - **Analytics** is version-only by default; you can opt in to share more. Analytics never
   includes health data.
 
