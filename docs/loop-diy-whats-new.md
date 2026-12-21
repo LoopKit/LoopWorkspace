@@ -3,11 +3,9 @@
 *User-facing guide to the changes on the `dev` line, from the Tidepool → DIY
 syncs (2026-03-10, 2026-05-11 and 2026-10-12) plus everything DIY has added since.*
 
-Last updated: 2026-10-26.
+Last updated: 2026-12-19.
 
-This document explains **what changed for you as a user**. For merge mechanics,
-conflict resolutions, testing checklists, and data-migration internals, see the
-companion [Developer / Sync Notes](loop-diy-sync-dev-notes.md).
+This document explains **what changed for you as a user**.
 
 ---
 
@@ -25,9 +23,11 @@ DIY-only features on top. The headline user-visible changes:
   iOS 26 without a special entitlement.
 - **A Statistics page** — a standard Ambulatory Glucose Profile (AGP) report with
   time-in-range, GMI, and glucose variability over 7–90 days, plus daily insulin totals.
-- **More devices** — Omnipod, Medtrum, Eversense, and FreeStyle Libre 3 are all
-  supported alongside the existing pumps and CGMs, and a Dexcom G7 can be paired directly,
-  without the Dexcom app, and read by the Apple Watch.
+- **Current Setup** — see how your results have changed since your last settings change
+  or experiment, and optionally share them with the Loop developers.
+- **More devices** — Omnipod, Medtrum, Tandem Mobi, Dana, Eversense, FreeStyle Libre 3
+  and Libre 2 Gen 2 are all supported alongside the existing pumps and CGMs, and a Dexcom
+  G7 can be paired directly, without the Dexcom app, and read by the Apple Watch.
 - **A smarter forecast and a cleaner algorithm** under the hood, plus opt-in
   **Algorithm Experiments**.
 - **A redesigned main screen** with display options, plus Apple Watch, HUD, history, and
@@ -109,7 +109,8 @@ A new glucose-alert system, styled after standalone-receiver alerts:
 
 - **Your own thresholds** for **Urgent Low**, **Low**, **High**, and **Predicted Low**.
 - **Displayed and edited in your glucose unit** — mg/dL or mmol/L, matching every other
-  screen. The picker steps by 1 mg/dL or 0.1 mmol/L as appropriate.
+  screen. The picker steps by 1 mg/dL or 0.1 mmol/L as appropriate, and opens as an
+  inline wheel, like Glucose Safety Limit.
 - **A "Delay 1st Alert"** option for highs, so you aren't nagged the moment you cross the
   line.
 - **Only the most severe low-side alert fires** — you won't get a Low and an Urgent Low
@@ -136,6 +137,18 @@ Low, High and Predicted Low each have a **Play Through Silent Mode** switch next
 sound. With it on, Loop plays the sound itself, so the ring/silent switch doesn't mute it.
 It's on by default for Low and Predicted Low and off for High. Urgent Low already broke
 through silent mode and is unchanged. All alarms are also normalized to an even loudness.
+
+The Low alert also has a **Sound Until Acknowledged** option, off by default. With it on
+(and alarms allowed), the Low alert rings like Urgent Low: it keeps sounding through
+silent mode and Focus until you stop it, and a paired Apple Watch repeats haptics until
+then.
+
+### Bluetooth Off alert
+
+Turning Bluetooth off no longer sets off a critical alarm straight away. The alert now
+waits 10 minutes (turning Bluetooth back on cancels it) and is time sensitive rather than
+critical. Longer outages are still covered by the Loop-not-running and CGM signal-loss
+alerts.
 
 ### Critical alerts on iOS 26 without an entitlement
 
@@ -182,6 +195,20 @@ of normal. The same line appears in the Insulin Delivery Log.
 Today's total also no longer counts a bolus logged late the previous evening, which could
 make Loop's total read higher than Apple Health's.
 
+### Current Setup
+
+A **Current Setup** row under Statistics shows how long your setup has been unchanged and
+what the last change was (therapy settings, insulin type, dosing strategy, or turning an
+Algorithm Experiment on or off). Its screen compares time in range, lows and insulin per
+day since that change with the 3 weeks before it; pick an earlier change in **Setup
+History** to compare from there until now. **Mark a Change** records something of your own,
+such as a new routine, with an optional note, so you can see results since then too.
+
+**Share Outcomes** sends the last 6 weeks of settings, glucose, carbs, doses and dosing
+decisions to the Loop developers, only when you tap Send. It lists what's sent and what
+isn't (device names, serial numbers and food descriptions are removed), takes an optional
+note, and lets you delete a share from the server later.
+
 ---
 
 ## More devices
@@ -192,9 +219,34 @@ icon and a list of supported models for each.
 
 ### Pumps
 - **Omnipod** (Eros, DASH, and **Omnipod 5**) — now via the consolidated **OmnipodKit**
-  driver, which adds Omnipod 5 support, plus many connection-reliability fixes.
-- **Medtrum** (Nano / TouchCare) — **new**.
+  driver, which adds Omnipod 5 support, plus many connection-reliability fixes. Pairing
+  an Omnipod 5 now asks before going ahead with a pod whose certificate isn't Insulet's,
+  and finds unpaired pods that advertise a different status (seen on pods from a
+  G6-labeled box). Pod expiry shows hours and minutes through the final day, and the
+  manual temp basal uses the standard rate and duration wheels.
+- **Medtrum** (Nano / TouchCare) — **new**, now including the Medtrum fixes from the
+  released build, and an early patch change no longer leaves the old patch's expiry
+  reminder behind.
+- **Tandem Mobi** — **new**, via **TandemKit**.
+- **Dana-i, Dana-i2 and Dana RS** — **new**, via **DanaKit**.
 - **Medtronic (Minimed)** — retained, including DIY's cannula-age / insulin-age tracking.
+- **Current reservoir level** — the pump settings and the Apple Watch show the pump's
+  current reading, so the watch no longer shows the previous pod's last amount after a
+  change. A pod above what it can measure shows **50+ U** on both.
+
+Omnipod insulin accounting now errs toward more insulin when it can't be sure: a bolus cut
+short by a pod fault records only what was delivered even when the fault is read late,
+a fault never ends delivery before the pod's last answer, and doses confused by a clock
+set back are counted in full instead of stopping looping. Pod setup also recovers more
+reliably after a communication loss during pairing and priming.
+
+**Switching pumps no longer leaves a stale suspend.** Before, if a pump was suspended
+when you removed it, Loop kept counting the suspend after the switch: the suspend bar
+stayed up and active insulin kept falling, so Loop dosed more than it should. Now a
+suspend ends as soon as the new pump reports that it is delivering insulin. When you
+delete a pump in Loop, the first hour without a pump counts as no insulin delivered and
+any time after that as your scheduled basal. A Medtronic pump that is actually suspended
+when you set it up is now shown as suspended.
 
 ### CGMs
 - **Dexcom G7, ONE+ and Stelo, paired directly** — **new**. Pair the sensor with its
@@ -202,14 +254,27 @@ icon and a list of supported models for each.
   and sensor-lifecycle alerts, and can upload readings to **Dexcom Share** for your
   followers (manage followers in the Dexcom Follow app). Using the Dexcom app alongside
   Loop is still supported.
+  G7 settings are split into **Sensor** and **Session** sections, a failed sensor stays
+  shown as **Sensor Failed** until it's replaced, and calibration advice is shown once,
+  split into before, how, and after. Reading alongside the Dexcom app misses fewer
+  readings, and a new sensor starting in the Dexcom app no longer gets failed pairing
+  attempts from Loop. Switching a sensor from reading alongside the Dexcom app to pairing
+  it directly now finds the sensor, and direct pairing sends the sensor its certificates
+  without pauses, so it finishes sooner.
 - **G7 on the Apple Watch** — with **Read on Apple Watch** on in the G7 settings, the
   watch reads the sensor itself, so readings carry on when your phone is out of range.
+- **FreeStyle Libre 2 Gen 2** — **new**, via LibreTransmitter (pair over NFC, stream
+  over BLE). The first Gen 2 pairing needs an internet connection. Newer EU Libre 2
+  sensors (serials starting 303) pair again. Libre 1 / 2 readings now wait out the first
+  hour after a sensor start, report out-of-range values as **LO** (40) and **HI** (500),
+  and have a setting for how much smoothing is applied.
 - **FreeStyle Libre 3 / 3 Plus** — **new**, via the native **LibreLoop** integration
   (direct BLE pairing, backfill of missed readings, and sensor-failure guidance UI).
   Readings and settings respect your mg/dL vs mmol/L preference.
 - **Eversense** (Senseonics E3 / 365) — **new**, via **EversenseKit**.
 - **Dexcom G6**, **older Libre (via LibreTransmitter)**, and **Nightscout-as-CGM** —
-  all retained.
+  all retained. A Dexcom G6 in the "???" state now reads "Temporary sensor issue" instead
+  of "Sensor is warming up".
 
 Readings a CGM recovers after a gap are now marked as **backfill**, and sensor starts and
 states without reliable glucose (such as a failed or temporarily unreliable sensor) are
@@ -247,6 +312,10 @@ means faster, more predictable behavior and some concrete improvements Tidepool 
 - **Manual glucose entries and calibrations don't drive momentum** — they're kept out of
   momentum and insulin counteraction, and show as a slightly larger red dot on the phone
   and watch charts.
+- **A fingerstick runs the loop** — when your CGM is down and you enter a fingerstick
+  from the bolus screen, Loop runs right away instead of staying red until the CGM comes
+  back, and automatic dosing can act on it. The loop goes red again about 15 minutes
+  later if the CGM is still down.
 - **The display forecast now projects ongoing suspends and manual temp basals**, so the
   prediction curve reflects what the pump is actually doing.
 
@@ -255,11 +324,16 @@ means faster, more predictable behavior and some concrete improvements Tidepool 
 **Settings → Algorithm Experiments** has optional changes to the algorithm, all **off by
 default**, listed in order of how much they improved time in range in testing:
 
-- **Guard + Runway** — **new**. Aimed at people who enter fewer meals. It lowers the first
-  two hours of the forecast when your glucose has been volatile, so Loop is more careful
-  about lows; adds a little more automatic insulin when you're high, calm and have no
-  carbs on board; and, for 12 hours after a low, weakens the rebound's effect on
-  retrospective correction. When it's on, the Predicted Glucose screen shows what it did.
+- **Guard + Runway v2** — **new**. Aimed at people who enter fewer meals. When your
+  glucose has been volatile, it lowers the forecast Loop checks for lows over the next two
+  hours, so Loop is more careful about lows (the displayed forecast and correction sizes
+  are unchanged); adds a little more automatic insulin when you're high and calm, fading
+  out as carbs on board reach 20 g; and, for 12 hours after a low, weakens the rebound's
+  effect on retrospective correction. When it's on, the Predicted Glucose screen shows
+  what it did and draws the forecast the low guard checks.
+- **Slow Retrospective Correction** — **new**. Looks back up to 3 days for glucose
+  changes your settings didn't explain and adjusts ISF for each run by up to ±30%. The
+  Predicted Glucose screen shows the multiplier it applied.
 - **Glucose Based Partial Application** and **Integral Retrospective Correction** — as
   before.
 
@@ -287,6 +361,11 @@ Nightscout and Tidepool.
   hours instead of the full forecast. The defaults match the previous behavior.
 - **Automatic boluses show progress** on the status screen, so you can stop one there.
   Stopping one offers to explain why Loop bolused and to send an issue report.
+- **Carbohydrates history** covers two days, with the day shown next to each entry's time.
+- **Finished basal events** show the units delivered, with the rate on its own row.
+- **Share Therapy Settings** — a Share button in Therapy Settings sends a plain-text
+  summary of your settings through the iOS share sheet.
+- **A brighter app icon**, with its own dark and tinted versions.
 - **Wider screens** — layouts adapt to iPhone Duo's inner display and rotation.
 - **VoiceOver labels** on many more controls in Loop and the device settings.
 
@@ -294,8 +373,14 @@ Nightscout and Tidepool.
 - **Watch** refreshes glucose the moment you raise your wrist / open the app, and backfills
   from the latest stored reading. Bolus recommendations after a carb entry from the watch
   no longer double, and a carbs-only entry no longer sends a 0 U bolus to the pump.
+  Active Insulin is back as the first row below the watch chart, and watch carb entries
+  are limited to one hour ahead, as on the phone. The complication's loop time no longer
+  lags a cycle behind.
 - **Manual temp basal** now pauses looping while it runs and is clearly surfaced in the
-  status HUD, so it's obvious when the loop is intentionally paused.
+  status HUD, so it's obvious when the loop is intentionally paused. The loop icon shows
+  the loop as open (not failing), and Loop Failure notifications don't fire for it.
+- **Live Activity** survives iOS relaunching Loop in the background, and while the loop is
+  open its icon is colored by the age of the latest glucose reading.
 - **Longer history** — the app keeps 90 days of glucose locally (up from a shorter window),
   feeding the new Statistics page.
 - **Glucose stays in Apple Health** — Loop no longer deletes its own readings from Health
@@ -312,9 +397,29 @@ Nightscout and Tidepool.
 - **Report a Problem** offers four options: send a report straight to the Loop developers
   (anonymous by default, with optional screenshots and diagnostic report), share the
   diagnostic report yourself, open a GitHub issue, or export critical event logs. You can
-  view the diagnostic report before sending it.
+  view the diagnostic report before sending it. The diagnostic report now includes your
+  services' state and the history of Loop builds installed on the phone, and exported
+  critical event logs include preset history. When the diagnostic report is too large and
+  has to be trimmed, it keeps the newest log entries.
 - **Analytics** is version-only by default; you can opt in to share more. Analytics never
   includes health data.
+
+---
+
+## Exercise data, Nightscout and Tidepool
+
+- **Read Exercise Data** — a new switch in Health access settings, off by default. With
+  it on, Loop reads workouts and related Health data (heart rate, steps, active energy and
+  similar) and uploads them to services that accept them: Nightscout as Exercise
+  treatments, Tidepool as physical activity. Loop doesn't use it for dosing yet.
+- **Adding a service later** now uploads your earlier presets and CGM events too, not just
+  glucose, carbs and doses.
+- **Nightscout** — Site Change notes include why a pod was replaced (for example a fault),
+  and a profile is uploaded only when it has actually changed, so Nightscout reports no
+  longer see spurious schedule changes.
+- **Tidepool** — pump component changes, such as a new pod, upload as reservoir-change
+  and cannula-prime events, and if your Tidepool login expires the service is kept,
+  showing **Login**, and the re-login alert clears once you log back in.
 
 ---
 
@@ -324,4 +429,4 @@ Upgrading to a `dev` build migrates your local data store forward automatically.
 **Going back to a `main` or `dev-3.14` build in place also works** — it migrates the store
 back down and keeps your glucose, carbs, insulin and dosing history. Only the details
 added by the newer build are dropped, such as backfill flags and when each reading was
-received. See the Developer / Sync Notes for the mechanism.
+received.
