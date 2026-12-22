@@ -1,9 +1,9 @@
 # Loop DIY — What's New
 
 *User-facing guide to the changes on the `dev` line, from the Tidepool → DIY
-syncs (2026-03-10, 2026-05-11 and 2026-10-12) plus everything DIY has added since.*
+syncs (2026-03-10, 2026-05-11, 2026-10-12 and 2026-12-14) plus everything DIY has added since.*
 
-Last updated: 2026-12-19.
+Last updated: 2026-12-21.
 
 This document explains **what changed for you as a user**.
 
@@ -99,6 +99,8 @@ from the Presets screen.
 
 A dedicated full-screen view with an active-preset card (showing expected end time),
 a sortable list of all presets, and a **Performance History** view of past activations.
+Performance History and the Insulin Delivery Log show each past preset with the name and
+icon it had when it ran, so renaming or deleting a preset no longer changes its history.
 While entering carbs, a banner now shows any active preset.
 
 ---
@@ -361,6 +363,12 @@ Nightscout and Tidepool.
   hours instead of the full forecast. The defaults match the previous behavior.
 - **Automatic boluses show progress** on the status screen, so you can stop one there.
   Stopping one offers to explain why Loop bolused and to send an issue report.
+- **Charts keep going without fresh glucose** — when there's no recent reading, Active
+  Insulin and Active Carbohydrates still show their values and charts instead of going flat.
+- **A bolus the pump refuses** is no longer recorded as delivered, and the last bolus shown
+  on the main screen is the newest one that actually delivered insulin.
+- **Setup and settings screens on iOS 26** use rounded (pill-shaped) buttons and a floating
+  glass action area at the bottom, including pump and CGM setup.
 - **Carbohydrates history** covers two days, with the day shown next to each entry's time.
 - **Finished basal events** show the units delivered, with the rate on its own row.
 - **Share Therapy Settings** — a Share button in Therapy Settings sends a plain-text
