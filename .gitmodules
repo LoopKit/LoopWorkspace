@@ -84,3 +84,7 @@
 	path = DanaKit
 	url = https://github.com/bastiaanv/DanaKit
 	branch = loop-dev
+[submodule "AccuChekKit"]
+	path = AccuChekKit
+	url = https://github.com/LoopKit/AccuChekKit.git
+	branch = dev
