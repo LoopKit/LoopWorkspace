@@ -28,7 +28,7 @@ fi
   [[ -f "$OUT/unit/unit-summary.txt" ]] && cat "$OUT/unit/unit-summary.txt"
   if [[ -f "$OUT/ui/summary.txt" ]]; then
     known=$(grep -v '^#' "$HERE/ui-known-failures.txt" | cut -d'|' -f1 | sed 's/ *$//')
-    grep '^scenarios:' "$OUT/ui/summary.txt" | sed 's/^/UI    /'
+    grep '^scenarios:\|^STOPPED:' "$OUT/ui/summary.txt" | sed 's/^/UI    /'
     grep '^FAIL' "$OUT/ui/summary.txt" | while read -r line; do
       line=${line#FAIL  }
       key=$(echo "$line" | sed -E 's/^(.*)  at step.*/\1/')
@@ -46,6 +46,6 @@ fi
   echo "Details: $OUT"
 } > "$OUT/REPORT.txt"
 
-grep -q '^NEW FAIL\|^MISSING' "$OUT/REPORT.txt" && regressed=1
+grep -q '^NEW FAIL\|^MISSING\|STOPPED:' "$OUT/REPORT.txt" && regressed=1
 cat "$OUT/REPORT.txt"
 exit $regressed

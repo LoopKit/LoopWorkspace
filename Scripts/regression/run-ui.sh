@@ -3,7 +3,7 @@
 #
 # usage: run-ui.sh <out-dir> [tags]      tags: comma-separated, e.g. LOOP-1561,LOOP-2045 (default: all)
 # env:   UDID (default: Test-ui), DERIVED_DATA (default: ~/dev/loopdev-test-dd), HOST_PORT (8765),
-#        BUILD=0 to skip build-for-testing
+#        BUILD=0 to skip build-for-testing; bounded.sh reads MAX_MINUTES and MIN_FREE_GB
 set -uo pipefail
 
 ws=$(cd "$(dirname "$0")/../.." && pwd)
@@ -35,8 +35,10 @@ trap 'kill $host 2>/dev/null' EXIT
 
 TEST_RUNNER_bundleIdentifier=$(defaults read "$APP/Info" CFBundleIdentifier) \
 TEST_RUNNER_uitestHostPort=$PORT TEST_RUNNER_tags=$tags \
+  "$ws/Scripts/regression/bounded.sh" "$UDID" \
   xcodebuild "${common[@]}" -resultBundlePath "$out/ui.xcresult" test-without-building > "$out/ui.log" 2>&1
 status=$?
 
 python3 "$ws/Scripts/regression/ui-summary.py" "$out/ui.log" | tee "$out/summary.txt"
+grep '^STOPPED:' "$out/ui.log" | tee -a "$out/summary.txt"
 exit $status
