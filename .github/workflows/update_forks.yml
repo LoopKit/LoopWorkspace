@@ -1,0 +1,53 @@
+name: "LoopKit only: Update forks"
+
+# Brings each release to the forks whose owners installed LoopKit's GitHub App, so
+# Xcode Cloud can build it for them. It does nothing in a fork.
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 8 3 * *" # monthly, so nobody's TestFlight build reaches its 90 days
+  workflow_dispatch:
+    inputs:
+      list:
+        description: Only count the forks, change nothing
+        type: boolean
+        default: true
+
+permissions: {}
+
+concurrency:
+  group: update-forks
+
+jobs:
+  update:
+    name: Update
+    if: github.repository == 'LoopKit/LoopWorkspace' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 120
+    # The app's key can change code in every fork that installed the app. Only this
+    # environment has it, and only the main branch may use this environment.
+    environment: update-forks
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/update-forks
+      - name: Test
+        run: node .github/update-forks/test.mjs
+      # The log is public, so it shows only how many forks were updated, never which.
+      - name: Update forks
+        env:
+          APP_ID: ${{ vars.UPDATE_FORKS_APP_ID }}
+          APP_KEY: ${{ secrets.UPDATE_FORKS_APP_KEY }}
+          MONTHLY: ${{ github.event_name == 'schedule' && '--monthly' || '' }}
+          LIST: ${{ inputs.list && '--monthly --list' || '' }}
+        run: |
+          if [ -z "$APP_ID" ]; then
+            echo "::notice::The app is not set up yet, so there is nothing to do."
+            exit 0
+          fi
+          node .github/update-forks/update.mjs LoopKit/LoopWorkspace main $MONTHLY $LIST | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
