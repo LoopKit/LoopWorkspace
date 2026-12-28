@@ -296,4 +296,4 @@ Xcode Cloud can build Loop instead of GitHub. When an Xcode Cloud workflow has a
 
 * Your fork is never changed, and patches in the `patches` folder are still applied
 * If your own changes conflict with the update, your fork is built as it is, and the build log says so
-* A build you start by hand uses your fork as it is, so sync it first
+* A build you start by hand, or one started by a change to your fork, uses your fork as it is
