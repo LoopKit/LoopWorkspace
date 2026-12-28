@@ -4,23 +4,25 @@
 set -e
 cd "$CI_PRIMARY_REPOSITORY_PATH"
 
-# A weekly build first brings in what is new in LoopKit's branch of the same name, so nobody has to sync their fork.
-# This changes only the copy being built, never the fork. A build started by hand uses the fork as it is.
-if [ "$CI_START_CONDITION" = schedule ] && [ -n "$CI_BRANCH" ] && [ -z "$LOOP_UPDATED" ]; then
+# With automatic updates on, every build first brings in what is new in LoopKit's branch of the same name, so nobody
+# has to sync their fork. This changes only the copy being built, never the fork. If the update can't be added, the
+# build stops: the fork may be much older than the Loop people are running, and they would go back to old code.
+if [ "$LOOP_AUTO_UPDATE" = 1 ] && [ -z "$LOOP_UPDATED" ]; then
     if [ "$(git rev-parse --is-shallow-repository)" = true ]; then
-        git fetch --unshallow origin || echo "Could not get the fork's full history."
+        git fetch --unshallow origin
     fi
     if ! git fetch --no-recurse-submodules https://github.com/LoopKit/LoopWorkspace.git "refs/heads/$CI_BRANCH"; then
-        echo "warning: could not get LoopKit's $CI_BRANCH branch. Building your fork as it is."
-    elif git -c user.name="Xcode Cloud" -c user.email=xcode-cloud@localhost merge --no-edit FETCH_HEAD; then
-        echo "Building with the latest LoopKit $CI_BRANCH: $(git rev-parse --short FETCH_HEAD)"
-        # The update may have changed this script, so continue with the new one.
-        export LOOP_UPDATED=1
-        exec sh ci_scripts/ci_post_clone.sh
-    else
-        git merge --abort || true
-        echo "warning: your fork's own changes conflict with LoopKit's $CI_BRANCH branch. Building your fork as it is, without the update."
+        echo "error: Automatic updates are on, but LoopKit's branch '$CI_BRANCH' could not be downloaded. Try again later. If it keeps failing, check that the branch is main or dev."
+        exit 1
     fi
+    if ! git -c user.name="Xcode Cloud" -c user.email=xcode-cloud@localhost merge --no-edit FETCH_HEAD; then
+        echo "error: Automatic updates are on, but your fork's own changes conflict with LoopKit's $CI_BRANCH branch. Sync your fork on GitHub and fix the conflicts, or turn automatic updates off."
+        exit 1
+    fi
+    echo "Building with the latest LoopKit $CI_BRANCH: $(git rev-parse --short FETCH_HEAD)"
+    # The update may have changed this script, so continue with the new one.
+    export LOOP_UPDATED=1
+    exec sh ci_scripts/ci_post_clone.sh
 fi
 
 # Sign with the team that owns this Xcode Cloud workflow. Xcode Cloud provides CI_TEAM_ID.
