@@ -1,0 +1,43 @@
+name: 5. Sync Fork
+run-name: Sync Fork (${{ github.ref_name }})
+
+# Keeps a fork up to date with LoopKit/LoopWorkspace. It runs on Linux, builds
+# nothing, and works without any secrets. The schedule runs on the fork's default branch;
+# started by hand, it syncs the branch it is started from.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "41 9 * * *" # every day at 9:41 UTC
+
+permissions: {}
+
+jobs:
+  sync:
+    name: Sync
+    if: github.repository_owner != 'LoopKit'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      # The same as "Sync fork" on GitHub: it never discards the fork's own
+      # commits, and it fails if they conflict with the update.
+      - name: Sync with LoopKit
+        env:
+          # GitHub's own token can't bring in changes to workflow files. GH_PAT can,
+          # so it is used if the fork has it for building with GitHub.
+          GH_TOKEN: ${{ secrets.GH_PAT || github.token }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          if message=$(gh api --method POST "repos/$GITHUB_REPOSITORY/merge-upstream" -f branch="$BRANCH" --jq .message 2>&1); then
+            echo "$message" | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          echo "$message"
+          case "$message" in
+            *workflow*) reason="This update changes Loop's workflow files, which GitHub doesn't let this workflow do by itself. Open https://github.com/$GITHUB_REPOSITORY/tree/$BRANCH and tap Sync fork, then Update branch." ;;
+            *conflict*) reason="Your fork has changes that conflict with this update, so it was not added. Careful: Sync fork on GitHub may offer to discard your changes." ;;
+            *) reason="GitHub could not sync your fork: $(echo "$message" | head -n 1)" ;;
+          esac
+          echo "::error::$reason"
+          exit 1
