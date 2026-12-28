@@ -49,7 +49,24 @@ platform :ios do
       api_key: api_key,
     )
 
-    current_build_number = previous_build_number + 1
+    # Xcode Cloud can upload this app too, so the newest upload may not have the
+    # highest number: a build can start first and upload last. TestFlight refuses
+    # a number that was already used, so count on from the highest upload,
+    # including failed ones.
+    highest = previous_build_number.to_s.split(".").first.to_i
+    begin
+      app = Spaceship::ConnectAPI::App.find("com.#{TEAMID}.loopkit.Loop")
+      uploads = Spaceship::ConnectAPI.get_build_uploads(
+        app_id: app.id,
+        filter: { state: "PROCESSING,FAILED,COMPLETE" },
+        limit: 200
+      ).all_pages.flat_map(&:to_models)
+      highest = [highest, *uploads.map { |u| u.cf_build_version.to_s.split(".").first.to_i }].max
+    rescue => e
+      UI.important("Could not list all uploads (#{e.message}), so counting on from the newest")
+    end
+    current_build_number = highest + 1
+    UI.message("Newest upload: #{previous_build_number}. This build: #{current_build_number}")
 
     increment_build_number(
       xcodeproj: "#{GITHUB_WORKSPACE}/Loop/Loop.xcodeproj",
