@@ -9,7 +9,8 @@ cd "$CI_PRIMARY_REPOSITORY_PATH"
 # build stops: the fork may be much older than the Loop people are running, and they would go back to old code.
 if [ "$LOOP_AUTO_UPDATE" = 1 ] && [ -z "$LOOP_UPDATED" ]; then
     if [ "$(git rev-parse --is-shallow-repository)" = true ]; then
-        git fetch --unshallow origin
+        # Not the submodules: some of their old commits no longer exist, and git would report that as a failure.
+        git fetch --unshallow --no-recurse-submodules origin
     fi
     if ! git fetch --no-recurse-submodules https://github.com/LoopKit/LoopWorkspace.git "refs/heads/$CI_BRANCH"; then
         echo "error: Automatic updates are on, but LoopKit's branch '$CI_BRANCH' could not be downloaded. Try again later. If it keeps failing, check that the branch is main or dev."
