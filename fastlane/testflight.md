@@ -292,3 +292,12 @@ This is not typical. But if you do use more than one GitHub username, follow the
 1. Immediately set FORCE_NUKE_CERTS=false or delete the variable
 
 Now certificates for username2 have been cleared out of Match-Secrets storage for username2. Building can proceed as usual for both username1 and username2.
+
+## Automatic Updates with Xcode Cloud
+
+Xcode Cloud can build Loop instead of GitHub. When the Xcode Cloud workflow has the environment variable `LOOP_AUTO_UPDATE` set to `1`, `ci_scripts/ci_post_clone.sh` merges the latest LoopKit branch of the same name (`main` or `dev`) before each build, so your build is up to date even if your fork isn't. Add a weekly schedule to the workflow and you don't have to start builds either.
+
+* Your fork is never changed, and patches in the `patches` folder are still applied
+* This applies to every build of that workflow, including one you start by hand
+* If your own changes conflict with the update, the build fails and the log says why. The Loop you have installed is not affected
+* Without the variable, Xcode Cloud builds your fork as it is
