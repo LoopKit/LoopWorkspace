@@ -17,3 +17,6 @@ SWIFT_ACTIVE_COMPILATION_CONDITIONS = $(inherited) EXPERIMENTAL_FEATURES_ENABLED
 
 // Put your team id here for signing
 //LOOP_DEVELOPMENT_TEAM = UY678SP37Q
+
+// Loop waits for these plugins to finish building before copying them into the app
+LOOP_PLUGIN_INPUT_FILE_LIST = $(SRCROOT)/../LoopPlugins.xcfilelist
