@@ -238,6 +238,12 @@ jobs:
           ref: ${{ env.TARGET_BRANCH }}
 
       # Customize Loop: Download and apply patches
+      #
+      # Before you add customizations: the ones from Loop and Learn (loopandlearn.org) are not part of Loop. They are
+      # generally left out of the main Loop repository on purpose, and some change how Loop doses insulin. Read what
+      # each one does, and decide for yourself whether it is right for you.
+      # Lines that use CustomizationSelect.sh download and run Loop and Learn's current script and patches in every
+      # build, on GitHub and in Xcode Cloud, including automatic builds. To stop using a customization, remove it here.
       - name: Customize Loop
         run: |
 
