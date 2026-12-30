@@ -47,7 +47,18 @@ CUSTOMIZE="$(mktemp -d)"
 export CUSTOMIZE
 # GitHub's build goes on if a customization script can't be downloaded, and Loop would be built without it. Stop instead.
 cat > "$CUSTOMIZE/commands.sh" <<'END'
-curl() { command curl --fail --retry 3 "$@" || { echo "error: Could not download: $*" | tee -a "$CUSTOMIZE/failed" >&2; return 1; }; }
+# Not curl's own --retry: with it, curl 8.14 reports success after a failed download. Nothing is passed on until a download
+# is complete, so a patch can't be applied in part.
+curl() {
+    local file try
+    file="$(mktemp "$CUSTOMIZE/download.XXXXXX")"
+    for try in 1 2 3; do
+        if command curl --fail "$@" > "$file"; then cat "$file"; return 0; fi
+        [ "$try" = 3 ] || sleep 5
+    done
+    echo "error: Could not download: $*" | tee -a "$CUSTOMIZE/failed" >&2
+    return 1
+}
 export -f curl
 END
 ruby -ryaml -e '
