@@ -40,8 +40,35 @@ fi
 
 git submodule update --init --recursive
 
-# Apply customizations saved in the patches folder. A patch that does not apply stops the build.
-for patch in ./patches/*.patch ./patches/*.diff; do
-    [ -e "$patch" ] || continue
-    git apply -v --whitespace=fix "$patch"
-done
+# Customize Loop as the browser build does, by running the "Customize Loop" step of the fork's own build_loop.yml. That
+# step applies the patches folder and any customizations added there. One that can't be applied stops the build.
+# Loop and Learn's customizations are not part of Loop: their script and patches are downloaded only if the fork asks for them.
+CUSTOMIZE="$(mktemp -d)"
+export CUSTOMIZE
+# GitHub's build goes on if a customization script can't be downloaded, and Loop would be built without it. Stop instead.
+cat > "$CUSTOMIZE/commands.sh" <<'END'
+# Not curl's own --retry: with it, curl 8.14 reports success after a failed download. Nothing is passed on until a download
+# is complete, so a patch can't be applied in part.
+curl() {
+    local file try
+    file="$(mktemp "$CUSTOMIZE/download.XXXXXX")"
+    for try in 1 2 3; do
+        if command curl --fail "$@" > "$file"; then cat "$file"; return 0; fi
+        [ "$try" = 3 ] || sleep 5
+    done
+    echo "error: Could not download: $*" | tee -a "$CUSTOMIZE/failed" >&2
+    return 1
+}
+export -f curl
+END
+ruby -ryaml -e '
+    steps = YAML.load_file(".github/workflows/build_loop.yml")["jobs"].values.flat_map { |job| job["steps"] || [] }
+    step = steps.find { |s| s["name"] == "Customize Loop" } or abort "error: build_loop.yml has no Customize Loop step."
+    puts step["run"]
+' >> "$CUSTOMIZE/commands.sh"
+# The Loop and Learn script needs a folder of this name, and asks no questions if GITHUB_ACTIONS is true.
+ln -s "$PWD" "$CUSTOMIZE/LoopWorkspace"
+if ! (cd "$CUSTOMIZE/LoopWorkspace" && GITHUB_ACTIONS=true bash -e "$CUSTOMIZE/commands.sh") || [ -e "$CUSTOMIZE/failed" ]; then
+    echo "error: Loop was not built, because a customization in your fork could not be applied. The lines above say which one. Update it or remove it from build_loop.yml or the patches folder, then build again."
+    exit 1
+fi
