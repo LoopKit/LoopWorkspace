@@ -292,7 +292,7 @@ Now certificates for username2 have been cleared out of Match-Secrets storage fo
 
 ## Automatic Updates with Xcode Cloud
 
-Xcode Cloud can build Loop instead of GitHub. When the Xcode Cloud workflow has the environment variable `LOOP_AUTO_UPDATE` set to `1`, `ci_scripts/ci_post_clone.sh` merges the latest LoopKit branch of the same name (`main` or `dev`) before each build, so your build is up to date even if your fork isn't. Add a weekly schedule to the workflow and you don't have to start builds either.
+Xcode Cloud can build Loop instead of GitHub. When the Xcode Cloud workflow has the environment variable `AUTO_UPDATE` set to `1`, `ci_scripts/ci_post_clone.sh` merges the latest LoopKit branch of the same name (`main` or `dev`) before each build, so your build is up to date even if your fork isn't. Add a weekly schedule to the workflow and you don't have to start builds either.
 
 * Your fork is never changed, and patches in the `patches` folder are still applied
 * This applies to every build of that workflow, including one you start by hand
