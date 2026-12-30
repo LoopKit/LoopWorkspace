@@ -42,6 +42,7 @@ git submodule update --init --recursive
 
 # Customize Loop as the browser build does, by running the "Customize Loop" step of the fork's own build_loop.yml. That
 # step applies the patches folder and any customizations added there. One that can't be applied stops the build.
+# Loop and Learn's customizations are not part of Loop: their script and patches are downloaded only if the fork asks for them.
 CUSTOMIZE="$(mktemp -d)"
 export CUSTOMIZE
 # GitHub's build goes on if a customization script can't be downloaded, and Loop would be built without it. Stop instead.
