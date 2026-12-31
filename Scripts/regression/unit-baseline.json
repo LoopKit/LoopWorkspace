@@ -6,10 +6,7 @@
     "skipped": 3
   },
   "known_failures": [],
-  "known_flaky_messages": {
-    "for testOpenLoopCancelsTempBasal()": "late dosing-decision store fulfills a finished test's expectation; fix in LoopKit/Loop#2746",
-    "Crash: Loop at -[XCTestExpectation fulfill]": "same crash as above, reported against whichever test was running; LoopKit/Loop#2746"
-  },
+  "known_flaky_messages": {},
   "bundles": {
     "LoopKitTests": 597,
     "CGMBLEKitTests": 38,
