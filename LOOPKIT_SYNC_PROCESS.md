@@ -54,6 +54,8 @@ Lines after the tree id from `merge-tree` are the conflicting files.
    check the changed screens in the simulator.
 4. Open PRs into `dev` with merge commits only (no squash, no rebase). List what came in
    (as `tidepool-org/<repo>#N`) and each conflict resolution in the PR description.
+   Don't cite Tidepool's ticket keys (`LOOP-…`, `KELP-…`) in PRs, comments or docs: their
+   tracker is private, so cite the public `tidepool-org/<repo>#N` instead.
    Merge LoopKit before Loop.
 5. Open the LoopWorkspace submodule bump last, pinned to the merged SHAs.
 
@@ -81,11 +83,11 @@ of these before, so check them even when a file merges cleanly.
 
 | Divergence | Repo | Why |
 |---|---|---|
-| BasalRateScheduleEditor max-basal filtering | LoopKit | DIY doesn't take Tidepool's LOOP-5767 (`maximumBasalRate: nil`), which allowed basal entries above the configured maximum. |
+| BasalRateScheduleEditor max-basal filtering | LoopKit | DIY doesn't take tidepool-org/LoopKit#734 (`maximumBasalRate: nil`), which allowed basal entries above the configured maximum. |
 | `updateLastEventDates` | MinimedKit | Cannula and insulin age tracking. |
 | `RemoteNotificationResponseManager` | NightscoutService | Feedback for remote bolus, carb and override commands. |
 | Mock debug settings views | LoopKit (MockKitUI) | `MockCGMManagerSettingsView` / `MockPumpManagerSettingsView` gated by `allowDebugFeatures`. |
-| Watch last loop time when the phone is unreachable | Loop | DIY doesn't take LOOP-5733 (tidepool-org/Loop#930), which shows "- - -" whenever `WCSession` is unreachable. |
+| Watch last loop time when the phone is unreachable | Loop | DIY doesn't take tidepool-org/Loop#930, which shows "- - -" whenever `WCSession` is unreachable. |
 | Minimum iOS 17.6 | Loop | Tidepool is on 18.6 (tidepool-org/Loop#931). DIY sets 17.6 in `Loop.xcconfig`. |
 | `.xcstrings` localization | all | See the pbxproj rules. |
 | Mute All App Sounds callout | LoopKit | The critical-alerts warning shows only when critical alerts are on; otherwise "All app sounds will be muted". Tidepool always shows the critical one. |
