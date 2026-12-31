@@ -15,6 +15,7 @@ LoopWorkspace pins a LoopKit fork of these, but the original author maintains th
 
 | Submodule | Official upstream | LoopKit fork (branch) | Why the fork is used | Upstream PRs |
 |---|---|---|---|---|
+| AccuChekKit | [bastiaanv/AccuChekKit](https://github.com/bastiaanv/AccuChekKit) (`loop-next-dev`) | [LoopKit/AccuChekKit](https://github.com/LoopKit/AccuChekKit) (`dev`) | Adapts to our `dev` LoopKit APIs. Starts from loopandlearn/AccuChekKit `trio-next-dev`, which has the async deletion and LoopKit imports, and adds the async delegate calls | bastiaanv/AccuChekKit#17 (open) |
 | EversenseKit | [bastiaanv/EversenseKit](https://github.com/bastiaanv/EversenseKit) (`dev`) | [LoopKit/EversenseKit](https://github.com/LoopKit/EversenseKit) (`dev`) | Adapts to our `dev` LoopKit APIs. Upstream `dev` follows released Loop | Fixes go to bastiaanv first (e.g. bastiaanv/EversenseKit#71, bastiaanv/EversenseKit#72) |
 | MedtrumKit | [jbr7rr/MedtrumKit](https://github.com/jbr7rr/MedtrumKit) (`dev`) | [LoopKit/MedtrumKit](https://github.com/LoopKit/MedtrumKit) (`dev`) | Adapts to our `dev` LoopKit APIs. Upstream `dev` follows released Loop | jbr7rr/MedtrumKit#221 (open) |
 | TidepoolService | [tidepool-org/TidepoolService](https://github.com/tidepool-org/TidepoolService) (`dev`) | [LoopKit/TidepoolService](https://github.com/LoopKit/TidepoolService) | Carries DIY and `dev` changes. The pin is 103 commits ahead of tidepool-org `dev` | Tidepool's own changes come in through [LOOPKIT_SYNC_PROCESS.md](LOOPKIT_SYNC_PROCESS.md) |

@@ -86,6 +86,7 @@ PROJECTS=( \
     jwoglom:TandemKit:loop-dev \
     Nutcasey:GlookoService:main \
     bastiaanv:DanaKit:loop-dev \
+    LoopKit:AccuChekKit:dev \
 )
 
 # define the file original paths to remove from xliff files after export
