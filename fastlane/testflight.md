@@ -8,7 +8,9 @@ These instructions allow you to build your app without having access to a Mac.
 * You do not need to worry about specific Xcode/Mac versions for a given iOS
 
 ## **Automatic Builds**
-> 
+
+> **Do not rely on automatic builds.** GitHub disables this action for most people. If "4. Build Loop" shows as disabled, click "Enable workflow", then run it by hand. Build at least once every 90 days, before your TestFlight app expires.
+>
 > The browser build **defaults to** automatically updating and building a new version of Loop according to this schedule:
 > - automatically checks for updates weekly and if updates are found, it will build a new version of the app
 >   - even when there are no updates, it builds on the second Sunday of the month
@@ -200,6 +202,7 @@ Once a year, you will get an email from Apple indicating your certificate will e
 1. On the right side, click "Run Workflow", and tap the green `Run workflow` button.
 1. You have some time now. Go enjoy a coffee. The build should take about 20-30 minutes.
 1. Your app should eventually appear on [App Store Connect](https://appstoreconnect.apple.com/apps).
+    > **If the build fails with "The job was not acquired by Runner":** GitHub had no Mac free to build your app. Nothing is wrong with your setup or your secrets, and you don't need to change anything. Try again later; it may take several tries.
 1. For each phone/person you would like to support Loop on:
     * Add them in [Users and Access](https://appstoreconnect.apple.com/access/users) on App Store Connect.
     * Add them to your TestFlight Internal Testing group.
@@ -289,3 +292,12 @@ This is not typical. But if you do use more than one GitHub username, follow the
 1. Immediately set FORCE_NUKE_CERTS=false or delete the variable
 
 Now certificates for username2 have been cleared out of Match-Secrets storage for username2. Building can proceed as usual for both username1 and username2.
+
+## Automatic Updates with Xcode Cloud
+
+Xcode Cloud can build Loop instead of GitHub. When the Xcode Cloud workflow has the environment variable `LOOP_AUTO_UPDATE` set to `1`, `ci_scripts/ci_post_clone.sh` merges the latest LoopKit branch of the same name (`main` or `dev`) before each build, so your build is up to date even if your fork isn't. Add a weekly schedule to the workflow and you don't have to start builds either.
+
+* Your fork is never changed, and patches in the `patches` folder are still applied
+* This applies to every build of that workflow, including one you start by hand
+* If your own changes conflict with the update, the build fails and the log says why. The Loop you have installed is not affected
+* Without the variable, Xcode Cloud builds your fork as it is

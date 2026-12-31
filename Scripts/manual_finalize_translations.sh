@@ -16,29 +16,22 @@ next_script "./Scripts/manual_review_translations.sh"
 continue_or_quit ${0}
 
 LOOPKIT_USER="LoopKit"
+LOOPANDLEARN_USER="loopandlearn"
+LAL_REMOTE="lal"
 
 for project in ${PROJECTS}; do
     echo "Committing updates to $project"
     IFS=":" read user dir branch <<< "$project"
     cd $dir
-    git add .
+        git add .
         # skip repositories with no changes
         if git commit -F "../${MESSAGE_FILE}"; then
+            # push to origin for all repos now that Pete and Marion have access
             git push --set-upstream origin ${TRANSLATION_BRANCH}
-            # Only open PR if the owner is LoopKit
-            # the loopandlearn branch should be created or updated
-            #   then manually create the PR to the source repository
-            if [[ ${user} == ${LOOPKIT_USER} ]]; then
-                # If PR already exists, this just opens it
-                pr=$(gh pr create -B $branch -R $user/$dir --fill 2>&1 | grep http)
-                echo "PR = $pr"
-                open $pr
-            else
-                echo "Automatic PR creation is only provided for LoopKit"
-                echo "  The branch ${TRANSLATION_BRANCH} was created or updated at $user/$dir"
-                echo "  Create the appropriate PR to the source repository"
-                echo "  After that PR is approved and merged, then sync $user/$dir"
-            fi
+            # If PR already exists, this just opens it
+            pr=$(gh pr create -B $branch -R $user/$dir --fill 2>&1 | grep http)
+            echo "PR = $pr"
+            open $pr
         fi
     cd -
 done
