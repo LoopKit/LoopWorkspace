@@ -8,8 +8,8 @@ cd "$CI_PRIMARY_REPOSITORY_PATH"
 # has to sync their fork. This changes only the copy being built, never the fork. If the update can't be added, the
 # build stops: the fork may be much older than the Loop people are running, and they would go back to old code.
 # LOOP_AUTO_UPDATE and LOOP_UPDATED are the earlier names, still used by older setups and older copies of this script.
-if { [ "$AUTO_UPDATE" = true ] || [ "$AUTO_UPDATE" = 1 ] || [ "$LOOP_AUTO_UPDATE" = true ] || [ "$LOOP_AUTO_UPDATE" = 1 ]; } &&
-    [ -z "$AUTO_UPDATED$LOOP_UPDATED" ]; then
+auto_update=$(echo "$AUTO_UPDATE $LOOP_AUTO_UPDATE" | tr "[:upper:]" "[:lower:]")
+if echo " $auto_update " | grep -qE " (true|1) " && [ -z "$AUTO_UPDATED$LOOP_UPDATED" ]; then
     if [ "$(git rev-parse --is-shallow-repository)" = true ]; then
         # Not the submodules: some of their old commits no longer exist, and git would report that as a failure.
         git fetch --unshallow --no-recurse-submodules origin
@@ -40,6 +40,7 @@ if [ -n "$CI_BRANCH" ]; then
     git checkout -B "$CI_BRANCH"
 fi
 
+git submodule sync --recursive
 git submodule update --init --recursive
 
 # Apply customizations saved in the patches folder. A patch that does not apply stops the build.
