@@ -7,7 +7,9 @@ cd "$CI_PRIMARY_REPOSITORY_PATH"
 # With automatic updates on, every build first brings in what is new in LoopKit's branch of the same name, so nobody
 # has to sync their fork. This changes only the copy being built, never the fork. If the update can't be added, the
 # build stops: the fork may be much older than the Loop people are running, and they would go back to old code.
-if [ "$LOOP_AUTO_UPDATE" = 1 ] && [ -z "$LOOP_UPDATED" ]; then
+# LOOP_AUTO_UPDATE and LOOP_UPDATED are the earlier names, still used by older setups and older copies of this script.
+auto_update=$(echo "$AUTO_UPDATE $LOOP_AUTO_UPDATE" | tr "[:upper:]" "[:lower:]")
+if echo " $auto_update " | grep -qE " (true|1) " && [ -z "$AUTO_UPDATED$LOOP_UPDATED" ]; then
     if [ "$(git rev-parse --is-shallow-repository)" = true ]; then
         # Not the submodules: some of their old commits no longer exist, and git would report that as a failure.
         git fetch --unshallow --no-recurse-submodules origin
@@ -22,7 +24,7 @@ if [ "$LOOP_AUTO_UPDATE" = 1 ] && [ -z "$LOOP_UPDATED" ]; then
     fi
     echo "Building with the latest LoopKit $CI_BRANCH: $(git rev-parse --short FETCH_HEAD)"
     # The update may have changed this script, so continue with the new one.
-    export LOOP_UPDATED=1
+    export AUTO_UPDATED=1
     exec sh ci_scripts/ci_post_clone.sh
 fi
 
@@ -38,6 +40,7 @@ if [ -n "$CI_BRANCH" ]; then
     git checkout -B "$CI_BRANCH"
 fi
 
+git submodule sync --recursive
 git submodule update --init --recursive
 
 # Customize Loop as the browser build does, by running the "Customize Loop" step of the fork's own build_loop.yml. That
